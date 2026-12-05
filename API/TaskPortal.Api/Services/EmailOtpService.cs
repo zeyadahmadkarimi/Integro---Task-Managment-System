@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
-using System.Net;
-using System.Net.Mail;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace TaskPortal.Api.Services;
 
@@ -10,6 +11,7 @@ public class EmailOtpService
     private record OtpEntry(string Code, DateTimeOffset ExpiresAt);
 
     private static readonly ConcurrentDictionary<string, OtpEntry> _otpStore = new();
+    private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(15) };
     private readonly IConfiguration _config;
 
     public EmailOtpService(IConfiguration config)
@@ -25,10 +27,11 @@ public class EmailOtpService
 
         _otpStore[storeKey] = new OtpEntry(otp, DateTimeOffset.UtcNow.AddMinutes(5));
 
-        var host = _config["SMTP_HOST"] ?? "smtp.gmail.com";
-        var port = int.TryParse(_config["SMTP_PORT"], out var p) ? p : 587;
-        var user = _config["SMTP_USER"] ?? throw new InvalidOperationException("SMTP_USER is not configured.");
-        var pass = _config["SMTP_PASS"] ?? throw new InvalidOperationException("SMTP_PASS is not configured.");
+        var apiKey = _config["BREVO_API_KEY"];
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new InvalidOperationException("BREVO_API_KEY is not configured.");
+
+        var senderEmail = _config["SMTP_USER"] ?? "integro.support@gmail.com";
         var fromName = _config["SMTP_FROM_NAME"] ?? "Integro";
 
         var isRegister = string.Equals(purpose, "register", StringComparison.OrdinalIgnoreCase);
@@ -38,7 +41,7 @@ public class EmailOtpService
 
         var actionText = isRegister ? "account registration" : "password reset";
 
-        var body = $@"
+        var htmlBody = $@"
             <div style='font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;'>
                 <h2 style='color: #1d4ed8; margin-bottom: 8px;'>Integro Verification Code</h2>
                 <p style='color: #374151; font-size: 14px;'>Use the 6-digit OTP below to complete your {actionText}:</p>
@@ -48,23 +51,25 @@ public class EmailOtpService
                 <p style='color: #6b7280; font-size: 12px;'>This code is valid for 5 minutes. Do not share it with anyone.</p>
             </div>";
 
-        using var client = new SmtpClient(host, port)
+        var payload = new
         {
-            Credentials = new NetworkCredential(user, pass),
-            EnableSsl = true,
-            Timeout = 15000
+            sender = new { name = fromName, email = senderEmail },
+            to = new[] { new { email = normalizedEmail } },
+            subject,
+            htmlContent = htmlBody
         };
 
-        using var message = new MailMessage
-        {
-            From = new MailAddress(user, fromName),
-            Subject = subject,
-            Body = body,
-            IsBodyHtml = true
-        };
-        message.To.Add(normalizedEmail);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email");
+        request.Headers.Add("api-key", apiKey.Trim());
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
-        await client.SendMailAsync(message);
+        using var response = await _httpClient.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Brevo API error ({(int)response.StatusCode}): {errBody}");
+        }
     }
 
     public bool VerifyOtp(string email, string purpose, string code, bool consume = true)
