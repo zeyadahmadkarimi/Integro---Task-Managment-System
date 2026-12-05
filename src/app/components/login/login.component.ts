@@ -1,18 +1,17 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 type AuthView = 'login' | 'forgot' | 'register';
 type OtpFlow = 'register' | 'forgot';
 type PasswordStrengthLevel = 'Weak' | 'Medium' | 'Strong';
 
-interface CloudUserRow {
+interface AuthUserResponse {
   id: number;
   email: string;
-  mobile: string;
-  first_name: string;
-  last_name: string;
-  password: string;
+  mobile?: string;
+  firstName: string;
+  lastName: string;
 }
 
 interface PasswordRule {
@@ -29,9 +28,7 @@ interface PasswordRule {
 export class LoginComponent implements OnInit, OnDestroy {
   activeView: AuthView = 'login';
 
-  private readonly supabaseUrl = 'https://YOUR_PROJECT_ID.supabase.co';
-  private readonly supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
-  private readonly tableEndpoint = `${this.supabaseUrl}/rest/v1/integro_users`;
+  private readonly authApiBaseUrl = 'https://integrotaskapi.onrender.com/api/auth';
   private readonly sessionStorageKey = 'integro_active_user';
 
   // Login state
@@ -121,15 +118,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  private get headers(): HttpHeaders {
-    return new HttpHeaders({
-      apikey: this.supabaseAnonKey,
-      Authorization: `Bearer ${this.supabaseAnonKey}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation'
-    });
-  }
-
   get showTopBackArrow(): boolean {
     return (
       (this.activeView === 'register' && this.registerStep > 1) ||
@@ -175,14 +163,15 @@ export class LoginComponent implements OnInit, OnDestroy {
     return this.getPasswordRules(pwd).every((r) => r.met);
   }
 
-  private saveSession(user: { email: string; first_name: string; last_name: string }): void {
+  private saveSession(user: AuthUserResponse): void {
     const storage = this.rememberMe ? localStorage : sessionStorage;
     storage.setItem(
       this.sessionStorageKey,
       JSON.stringify({
+        id: user.id,
         email: user.email,
-        firstName: user.first_name,
-        lastName: user.last_name
+        firstName: user.firstName,
+        lastName: user.lastName
       })
     );
   }
@@ -306,7 +295,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     const passVal = this.password;
     const capVal = this.captchaInput.trim();
 
-    // Let browser native `required` ("Please fill out this field.") handle empty inputs first
     if (!idVal || !passVal || !capVal) {
       return;
     }
@@ -318,30 +306,22 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
 
     this.isSubmitting = true;
-    const filter = idVal.includes('@')
-      ? `email=eq.${encodeURIComponent(idVal.toLowerCase())}`
-      : `mobile=eq.${encodeURIComponent(idVal.replace(/\D/g, ''))}`;
-
     this.http
-      .get<CloudUserRow[]>(`${this.tableEndpoint}?${filter}&select=id,email,mobile,first_name,last_name,password`, {
-        headers: this.headers
+      .post<AuthUserResponse>(`${this.authApiBaseUrl}/login`, {
+        identifier: idVal,
+        password: passVal
       })
       .subscribe({
-        next: (rows) => {
+        next: (user) => {
           this.isSubmitting = false;
-          const user = rows?.[0];
-          if (!user || user.password !== passVal) {
-            this.showError('Invalid credentials. Please check email/mobile and password.');
-            this.generateCaptcha();
-            return;
-          }
-
           this.saveSession(user);
           this.router.navigate(['/home']);
         },
-        error: () => {
+        error: (err) => {
           this.isSubmitting = false;
-          this.showError('Cloud database connection failed. Check Supabase URL and key.');
+          const msg =
+            err?.error?.message || 'Invalid credentials. Please check email/mobile and password.';
+          this.showError(msg);
           this.generateCaptcha();
         }
       });
@@ -427,32 +407,22 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const raw = this.resetIdentifier.trim();
-    const filter = raw.includes('@')
-      ? `email=eq.${encodeURIComponent(raw.toLowerCase())}`
-      : `mobile=eq.${encodeURIComponent(raw.replace(/\D/g, ''))}`;
-
     this.isSubmitting = true;
     this.http
-      .patch<CloudUserRow[]>(
-        `${this.tableEndpoint}?${filter}`,
-        { password: this.newPassword },
-        { headers: this.headers }
-      )
+      .post(`${this.authApiBaseUrl}/reset-password`, {
+        identifier: this.resetIdentifier.trim(),
+        newPassword: this.newPassword
+      })
       .subscribe({
-        next: (updatedRows) => {
+        next: () => {
           this.isSubmitting = false;
-          if (!updatedRows || updatedRows.length === 0) {
-            this.showError('No matching account found for this email/mobile.');
-            return;
-          }
-
           this.switchView('login');
           this.showInfo('Password reset successful. You can now log in.');
         },
-        error: () => {
+        error: (err) => {
           this.isSubmitting = false;
-          this.showError('Could not update password. Check Supabase config and policies.');
+          const msg = err?.error?.message || 'Could not update password.';
+          this.showError(msg);
         }
       });
   }
@@ -577,25 +547,26 @@ export class LoginComponent implements OnInit, OnDestroy {
       mobile: this.registerMobile,
       country: this.country.trim(),
       dob: `${this.dobYear}-${this.dobMonth}-${this.dobDay.padStart(2, '0')}`,
-      first_name: this.firstName.trim(),
-      middle_name: this.middleName.trim() || null,
-      last_name: this.lastName.trim(),
+      firstName: this.firstName.trim(),
+      middleName: this.middleName.trim() || null,
+      lastName: this.lastName.trim(),
       password: this.registerPassword,
-      receive_offers: this.receiveOffers
+      receiveOffers: this.receiveOffers
     };
 
-    this.http.post(this.tableEndpoint, payload, { headers: this.headers }).subscribe({
+    this.http.post<AuthUserResponse>(`${this.authApiBaseUrl}/register`, payload).subscribe({
       next: () => {
         this.isSubmitting = false;
         this.switchView('login');
-        this.showInfo('Account created in cloud database. You can now log in.');
+        this.showInfo('Account created securely in database. You can now log in.');
       },
       error: (err) => {
         this.isSubmitting = false;
         const msg =
-          err?.status === 409
-            ? 'This email is already registered.'
-            : 'Could not save account to cloud database.';
+          err?.error?.message ||
+          (err?.status === 409
+            ? 'This email or mobile is already registered.'
+            : 'Could not save account to server.');
         this.showError(msg);
       }
     });
