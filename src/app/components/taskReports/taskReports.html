@@ -1,0 +1,148 @@
+<div class="reportsPage">
+  <!-- 1. Top Page Header -->
+  <div class="pageHeader">
+    <h2 class="pageTitle">Task Reports</h2>
+  </div>
+
+  <!-- 2. Summary Strip -->
+  <div class="summaryStrip">
+    <div class="summaryCell">
+      <span class="summaryTitle">Total</span>
+      <strong class="summaryNum">{{ filteredReports.length }}</strong>
+    </div>
+    <div class="summaryCell">
+      <span class="summaryTitle">Completed</span>
+      <strong class="summaryNum numDone">{{ completedCount }}</strong>
+    </div>
+    <div class="summaryCell">
+      <span class="summaryTitle">Pending</span>
+      <strong class="summaryNum numPend">{{ pendingCount }}</strong>
+    </div>
+    <div class="summaryCell">
+      <span class="summaryTitle">Completion</span>
+      <strong class="summaryNum">{{ completionPercent }}%</strong>
+    </div>
+  </div>
+
+  <!-- 3. Filter Box -->
+  <div class="classicBox filterBox">
+    <div class="filterGrid">
+      <div class="fieldGroup">
+        <label for="startDate" class="fieldLabel">From Date</label>
+        <input
+          id="startDate"
+          type="date"
+          [min]="minDateIso"
+          [max]="maxDateIso"
+          [(ngModel)]="startDateIso"
+          (click)="openDatePicker($event)"
+          (change)="onStartDateChange($event)"
+          class="fieldInput"
+        />
+      </div>
+
+      <div class="fieldGroup">
+        <label for="endDate" class="fieldLabel">To Date</label>
+        <input
+          id="endDate"
+          type="date"
+          [min]="startDateIso || minDateIso"
+          [max]="maxDateIso"
+          [(ngModel)]="endDateIso"
+          (click)="openDatePicker($event)"
+          (change)="onEndDateChange($event)"
+          class="fieldInput"
+        />
+      </div>
+
+      <div class="fieldGroup">
+        <label for="statusFilter" class="fieldLabel">Status</label>
+        <select
+          id="statusFilter"
+          [(ngModel)]="selectedStatus"
+          (change)="onFilterChange($event)"
+          class="fieldSelect"
+        >
+          <option value="all">All Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Working">Working</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="fieldActions">
+        <button type="button" class="btnReset" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Report Table Box -->
+  <div class="classicBox tableBox">
+    <div class="boxHeaderFlex">
+      <div class="boxTitleInline">
+        <span>Task Report Sheet</span>
+        <span class="badgeNum">{{ filteredReports.length }}</span>
+      </div>
+
+      <div class="toolbarRight">
+        <button
+          type="button"
+          class="btnAction"
+          [disabled]="filteredReports.length === 0"
+          (click)="exportCsv()"
+        >
+          Export CSV
+        </button>
+        <button
+          type="button"
+          class="btnIconAction"
+          [disabled]="filteredReports.length === 0"
+          (click)="openPrintSheet()"
+          [title]="filteredReports.length > 0 ? 'Print Report Sheet' : 'No tasks to print'"
+          aria-label="Print report sheet"
+        >
+          <i class="bi bi-printer" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="tableScroll">
+      <table class="dataTable">
+        <thead>
+          <tr>
+            <th class="colSno">S.No</th>
+            <th>Task Title</th>
+            <th class="colDt">Due Date</th>
+            <th class="colSt">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reportItem of filteredReports; let rowIndex = index">
+            <td class="colSno">{{ rowIndex + 1 }}</td>
+            <td class="titleCol">{{ reportItem.taskTitle }}</td>
+            <td class="colDt">{{ formatDdMmYyyy(reportItem.dueDate) }}</td>
+            <td class="colSt">
+              <span
+                class="statusTag"
+                [class.tagDone]="reportItem.status === 'Completed'"
+                [class.tagWork]="reportItem.status === 'Working'"
+                [class.tagPend]="reportItem.status === 'Pending'"
+              >
+                {{ reportItem.status }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredReports.length === 0" class="emptyRow">
+            <td colspan="4" class="emptyMsg">
+              <div class="emptyBox">
+                <i class="bi bi-file-earmark-text emptyIcon" aria-hidden="true"></i>
+                <span>No tasks found for this filter.</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

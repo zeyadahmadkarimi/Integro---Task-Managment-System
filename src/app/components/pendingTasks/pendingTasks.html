@@ -1,0 +1,127 @@
+<div class="pendingPage">
+  <!-- Top Page Header -->
+  <div class="pageHeader">
+    <h2 class="pageTitle">Pending Tasks</h2>
+  </div>
+
+  <!-- Main Task List Box -->
+  <div class="taskListBox">
+    <div class="boxHeader">
+      <div class="boxTitleGroup">
+        <span>Task List</span>
+        <span class="countBadge">{{ visiblePendingTasks.length }}</span>
+        <span *ngIf="allVisibleSelected" class="selectionStatus">All selected</span>
+        <span *ngIf="!allVisibleSelected && selectedCount > 0" class="selectionStatus">
+          {{ selectedCount }} selected
+        </span>
+      </div>
+
+      <div class="toolbarControls">
+        <div *ngIf="selectedCount > 0" class="selectionActions">
+          <button
+            type="button"
+            class="completeBtn"
+            (click)="completeSelectedTasks()"
+          >
+            <span>Complete</span>
+          </button>
+          <button
+            type="button"
+            class="iconActionBtn"
+            title="Delete"
+            aria-label="Delete selected tasks"
+            (click)="deleteSelectedTasks()"
+          >
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <select
+          #sortSelectRef
+          aria-label="Sort pending tasks"
+          [(ngModel)]="sortBy"
+          (change)="onSortChange(sortSelectRef)"
+          class="sortSelect"
+        >
+          <option value="taskTitle">Title (A-Z)</option>
+          <option value="dueDate">Earliest Due Date</option>
+        </select>
+
+        <input
+          #searchInputRef
+          type="text"
+          [(ngModel)]="searchQuery"
+          (keydown.enter)="onSearchEnter(searchInputRef)"
+          placeholder="Search task..."
+          class="searchInput"
+          aria-label="Search task"
+        />
+      </div>
+    </div>
+
+    <div class="tableSection">
+      <!-- Fixed Table Header -->
+      <div class="tableHeaderWrapper">
+        <table class="taskTable">
+          <thead>
+            <tr>
+              <th class="colSelect">
+                <input
+                  type="checkbox"
+                  class="rowCheck"
+                  [checked]="allVisibleSelected"
+                  [disabled]="visiblePendingTasks.length === 0"
+                  (change)="toggleSelectAll($any($event.target).checked)"
+                  aria-label="Select all visible tasks"
+                />
+              </th>
+              <th class="colIndex">S.No</th>
+              <th>Task Title</th>
+              <th>Description</th>
+              <th class="colDueDate">Due Date</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="emptyStateBox">
+        <p class="emptyLabel">Loading pending tasks...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="!isLoading && errorMessage" class="emptyStateBox">
+        <p class="emptyLabel">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Scrollable Rows Area -->
+      <div *ngIf="!isLoading && !errorMessage && visiblePendingTasks.length > 0" class="tableBodyScroll">
+        <table class="taskTable">
+          <tbody>
+            <tr *ngFor="let pendingTask of visiblePendingTasks; let rowIndex = index">
+              <td class="colSelect">
+                <input
+                  type="checkbox"
+                  class="rowCheck"
+                  [checked]="pendingTask.isSelected"
+                  (change)="toggleRowSelection(pendingTask.taskId, $any($event.target).checked)"
+                  aria-label="Select task"
+                />
+              </td>
+              <td class="colIndex">{{ rowIndex + 1 }}</td>
+              <td class="titleCell">{{ pendingTask.taskTitle }}</td>
+              <td class="descriptionCell">{{ pendingTask.taskDescription || '-' }}</td>
+              <td class="colDueDate">{{ formatDueDate(pendingTask.dueDate) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State When No Tasks Match or DB Has No Pending Tasks -->
+      <div *ngIf="!isLoading && !errorMessage && visiblePendingTasks.length === 0" class="emptyStateBox">
+        <i class="bi bi-clipboard-check emptyIcon" aria-hidden="true"></i>
+        <p class="emptyLabel">No pending tasks found.</p>
+      </div>
+    </div>
+  </div>
+</div>

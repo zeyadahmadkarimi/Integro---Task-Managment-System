@@ -1,0 +1,676 @@
+/* ==========================================================================
+   1. Home Dashboard Layout Hierarchy
+   ========================================================================== */
+.homeContainer,
+.homeContainer * {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.homeContainer {
+  max-width: 1440px;
+  margin: 0 auto;
+  color: #1f2937;
+}
+
+  .homeContainer .homeTwoCol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+    .homeContainer .homeTwoCol .leftStack,
+    .homeContainer .homeTwoCol .rightStack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      width: 100%;
+    }
+
+/* 1.1 Summary Cards Strip */
+.homeContainer .summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+  .homeContainer .summaryGrid .summaryCard {
+    background: #ffffff;
+    border: 1px solid #d8dee6;
+    border-radius: 6px;
+    padding: 10px;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+    .homeContainer .summaryGrid .summaryCard .summaryIcon {
+      width: 34px;
+      min-height: 40px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .homeContainer .summaryGrid .summaryCard .summaryTextBlock {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+      .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryTitle {
+        font-size: 11px;
+        color: #4b5563;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryValue {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1d4ed8;
+        line-height: 1.1;
+        margin-top: 4px;
+      }
+
+/* 1.2 Shared Card & Header */
+.homeContainer .card {
+  background: #ffffff;
+  border: 1px solid #d8dee6;
+  border-radius: 6px;
+  padding: 16px 18px 14px;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+  .homeContainer .card .cardTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 32px;
+  }
+
+    .homeContainer .card .cardTop .headingWithCount {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+      .homeContainer .card .cardTop .headingWithCount .cardTitle {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .homeContainer .card .cardTop .headingWithCount .countPill {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+/* 1.3 Today's Tasks Card */
+.homeContainer .todaysCard {
+  padding-bottom: 12px;
+  height: 522px;
+}
+
+  .homeContainer .todaysCard .cardTop {
+    margin-bottom: 8px;
+    min-height: 28px;
+  }
+
+  .homeContainer .todaysCard .tableBox {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .homeContainer .todaysCard .bulkToolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+  }
+
+    .homeContainer .todaysCard .bulkToolbar .selectionHint {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .homeContainer .todaysCard .bulkToolbar .btnBulkAction {
+      height: 27px;
+      padding: 0 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f8fafc;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
+
+    .homeContainer .todaysCard .bulkToolbar .btnBulkAction:hover {
+      background: #eef2f6;
+      border-color: #94a3b8;
+    }
+
+    .homeContainer .todaysCard .bulkToolbar .btnBulkPrimary {
+      background: #ffffff;
+      color: #1d4ed8;
+    }
+
+/* 1.4 Pending Tasks Card & Footer Link */
+.homeContainer .queueCard {
+  height: 342px;
+}
+
+  .homeContainer .queueCard .tableBox {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .homeContainer .queueCard .cardFooterAction {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: auto;
+  }
+
+    .homeContainer .queueCard .cardFooterAction .linkOpenPage {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .homeContainer .queueCard .cardFooterAction .linkOpenPage:hover {
+      text-decoration: underline;
+    }
+
+    .homeContainer .queueCard .cardFooterAction .linkOpenPage .linkArrowIcon {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+/* 1.5 Tables, Columns & Empty States */
+.homeContainer .tableBox {
+  width: 100%;
+  overflow-x: auto;
+}
+
+  .homeContainer .tableBox .todaysTable {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+    .homeContainer .tableBox .todaysTable thead,
+    .homeContainer .tableBox .todaysTable tbody tr {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .homeContainer .tableBox .todaysTable tbody {
+      display: block;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .homeContainer .tableBox .todaysTable tbody::-webkit-scrollbar {
+      display: none;
+    }
+
+  .homeContainer .tableBox .dataTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+    .homeContainer .tableBox .dataTable th,
+    .homeContainer .tableBox .dataTable td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .homeContainer .tableBox .dataTable tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .homeContainer .tableBox .dataTable tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    .homeContainer .tableBox .dataTable th {
+      background: #f9fafb;
+      color: #4b5563;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .homeContainer .tableBox .dataTable th.colCheck,
+    .homeContainer .tableBox .dataTable td.colCheck {
+      width: 34px;
+      padding-left: 8px;
+      padding-right: 4px;
+    }
+
+      .homeContainer .tableBox .dataTable .taskCheckbox {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .homeContainer .tableBox .dataTable .taskCheckbox:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+    .homeContainer .tableBox .dataTable th.colSno,
+    .homeContainer .tableBox .dataTable td.colSno {
+      width: 56px;
+      color: #6b7280;
+      font-weight: 600;
+      padding-left: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .homeContainer .tableBox .dataTable .colStatus {
+      width: 96px;
+      white-space: nowrap;
+    }
+
+    .homeContainer .tableBox .dataTable.queueTable th.colQueueDate,
+    .homeContainer .tableBox .dataTable.queueTable td.colQueueDate {
+      width: 122px;
+      padding-left: 2px;
+      padding-right: 10px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .homeContainer .tableBox .dataTable.queueTable th.colQueueStatus,
+    .homeContainer .tableBox .dataTable.queueTable td.colQueueStatus {
+      width: 96px;
+      padding-left: 2px;
+      padding-right: 8px;
+      white-space: nowrap;
+    }
+
+    .homeContainer .tableBox .dataTable .statusTextWorking {
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    .homeContainer .tableBox .dataTable .statusTextPending {
+      color: #374151;
+    }
+
+    .homeContainer .tableBox .dataTable .taskTitleCell {
+      word-break: break-word;
+    }
+
+  .homeContainer .tableBox .todaysEmptyState,
+  .homeContainer .tableBox .queueEmptyState {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    padding: 16px;
+  }
+
+    .homeContainer .tableBox .todaysEmptyIcon,
+    .homeContainer .tableBox .queueEmptyIcon {
+      font-size: 36px;
+      line-height: 1;
+      color: #9ca3af;
+    }
+
+    .homeContainer .tableBox .emptyText {
+      margin: 6px 0;
+      font-size: 13.5px;
+      color: #6b7280;
+    }
+
+/* 1.6 Quick Notes Card */
+.homeContainer .quickNoteCard {
+  max-width: 100%;
+  height: 245px;
+  padding: 14px 18px;
+  margin: 0;
+  overflow: hidden;
+}
+
+  .homeContainer .quickNoteCard .quickNoteForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32px 68px;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+  }
+
+    .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput {
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: #111827;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #374151;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote.listening {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave {
+      width: 68px;
+      height: 32px;
+      padding: 0;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1d4ed8;
+    }
+
+    .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave:hover {
+      background: #eef2f6;
+      border-color: #94a3b8;
+    }
+
+  .homeContainer .quickNoteCard .quickNotesEmpty {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    color: #6b7280;
+    padding: 12px;
+  }
+
+  .homeContainer .quickNoteCard .quickNotesEmpty[hidden] {
+    display: none;
+  }
+
+    .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyIcon {
+      font-size: 44px;
+      line-height: 1;
+      color: #9ca3af;
+    }
+
+    .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyText {
+      margin: 0;
+      font-size: 12.5px;
+      color: #6b7280;
+    }
+
+  .homeContainer .quickNoteCard .quickNotesList {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0 0 2px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .homeContainer .quickNoteCard .quickNotesList::-webkit-scrollbar {
+    display: none;
+  }
+
+    .homeContainer .quickNoteCard .quickNotesList .quickNoteItem {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 68px;
+      gap: 10px;
+      align-items: center;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .homeContainer .quickNoteCard .quickNotesList .quickNoteItem:last-child {
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+      .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteTextBox {
+        min-width: 0;
+        padding: 8px 2px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: #1f2937;
+        text-align: justify;
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+
+      .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+        .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove {
+          width: 24px;
+          height: 24px;
+          border: none;
+          background: transparent;
+          color: #6b7280;
+          font-size: 17px;
+          padding: 0;
+          cursor: pointer;
+        }
+
+        .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove:hover {
+          color: #111827;
+        }
+
+/* ==========================================================================
+   2. Responsive Rules
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .homeContainer .homeTwoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .homeContainer .todaysCard,
+  .homeContainer .queueCard {
+    height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .homeContainer .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ==========================================================================
+   3. Dark Mode (Light-Black & Grey)
+   ========================================================================== */
+:host-context(body.dark-mode) .homeContainer {
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard,
+:host-context(body.dark-mode) .homeContainer .card {
+  background: #20242b;
+  border-color: #323741;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryIcon {
+  background: #181b20;
+  border-color: #323741;
+  color: #d1d5db;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryTitle {
+  color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryValue {
+  color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .homeContainer .card .cardTop .headingWithCount .cardTitle {
+  color: #f3f4f6;
+}
+
+:host-context(body.dark-mode) .homeContainer .card .cardTop .headingWithCount .countPill {
+  background: #2a2f38;
+  border-color: #3b414d;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .selectionHint,
+:host-context(body.dark-mode) .homeContainer .tableBox .emptyText,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyText {
+  color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkAction,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave {
+  background: #282d36;
+  border-color: #3b414d;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkAction:hover,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote:hover,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave:hover {
+  background: #313742;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkPrimary,
+:host-context(body.dark-mode) .homeContainer .queueCard .cardFooterAction .linkOpenPage {
+  color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .homeContainer .queueCard .cardFooterAction {
+  border-top-color: #323741;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable th,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable td {
+  border-bottom-color: #323741;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable th {
+  background: #262b33;
+  color: #d1d5db;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable tbody tr:hover {
+  background: #282d36;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .colSno,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .statusTextPending,
+:host-context(body.dark-mode) .homeContainer .tableBox .todaysEmptyIcon,
+:host-context(body.dark-mode) .homeContainer .tableBox .queueEmptyIcon,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyIcon {
+  color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .statusTextWorking {
+  color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput {
+  background: #181b20;
+  border-color: #3b414d;
+  color: #f3f4f6;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput::placeholder {
+  color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput:focus {
+  background: #1e2229;
+  border-color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem:last-child {
+  border-color: #323741;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteTextBox,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove:hover {
+  color: #e5e7eb;
+}

@@ -1,0 +1,48 @@
+<header class="top-navbar">
+  <div class="navbar-left">
+    <a routerLink="/homePage" class="brand-box">
+      <img
+        src="/integro-sidebar-icon-nodes.svg"
+        alt="Integro Logo"
+        width="30"
+        height="30"
+        class="brand-icon"
+      />
+      <span class="brand-name">Integro</span>
+    </a>
+
+    <button
+      type="button"
+      class="sidebar-toggle-btn"
+      (click)="onToggleSidebar()"
+      aria-label="Toggle navigation sidebar"
+      title="Toggle Sidebar"
+    >
+      <i class="bi bi-list"></i>
+    </button>
+  </div>
+
+  <div class="navbar-right">
+    <span class="logged-in-user">{{ studentName }}</span>
+
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="toggleDarkMode()"
+      [attr.aria-label]="isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      [title]="isDarkMode ? 'Light Mode' : 'Dark Mode'"
+    >
+      <i class="bi" [ngClass]="isDarkMode ? 'bi-sun' : 'bi-moon-stars'"></i>
+    </button>
+
+    <button
+      type="button"
+      class="icon-btn logout-btn"
+      (click)="onLogout()"
+      aria-label="Log Out"
+      title="Log Out"
+    >
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,144 @@
+<div class="completedPage">
+  <!-- Top Page Header -->
+  <div class="pageHeader">
+    <h2 class="pageTitle">Completed Tasks</h2>
+  </div>
+
+  <!-- Simple Classic Popup -->
+  <div *ngIf="popupData" class="popupBackdrop" (click)="closePopup()">
+    <div class="popupBox" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="popupHead">
+        <span>{{ popupData.heading }}</span>
+        <button type="button" class="popupClose" (click)="closePopup()" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="popupContent">
+        <div class="popupLine">
+          <span class="popupKey">Task Name:</span>
+          <span>{{ popupData.taskTitle }}</span>
+        </div>
+        <div class="popupLine">
+          <span class="popupKey">Completed On:</span>
+          <span>{{ popupData.completedDate || '-' }}</span>
+        </div>
+        <div class="popupLine" *ngIf="popupData.taskDescription">
+          <span class="popupKey">Description:</span>
+          <span>{{ popupData.taskDescription }}</span>
+        </div>
+      </div>
+      <div class="popupFoot">
+        <button type="button" class="btnOk" (click)="closePopup()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completed Tasks Table -->
+  <div class="classicBox listBoxTall">
+    <div class="boxHeaderFlex">
+      <div class="boxTitleInline">
+        <span>Task List</span>
+        <span class="badgeNum">{{ filteredCompletedTasks.length }}</span>
+        <span class="selectedText" *ngIf="selectedTaskIds.length > 0">
+          {{ allVisibleSelected ? 'All selected' : selectedTaskIds.length + ' selected' }}
+        </span>
+      </div>
+
+      <div class="toolbarRight">
+        <button
+          type="button"
+          class="btnTrashIcon"
+          [disabled]="selectedTaskIds.length === 0"
+          (click)="deleteSelected()"
+          [title]="selectedTaskIds.length > 0 ? 'Delete Selected Tasks' : 'Select tasks to delete'"
+          aria-label="Delete selected tasks"
+        >
+          <i class="bi bi-trash3" aria-hidden="true"></i>
+        </button>
+
+        <select
+          aria-label="Sort tasks"
+          [(ngModel)]="sortBy"
+          (change)="onSortChange($event)"
+          class="toolSelect"
+        >
+          <option value="recent">Latest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="title">Title (A - Z)</option>
+        </select>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keydown.enter)="onInputBlur($event)"
+          (keydown.escape)="onInputBlur($event)"
+          placeholder="Search task..."
+          class="toolSearch"
+          aria-label="Search task"
+        />
+      </div>
+    </div>
+
+    <div class="tableScroll">
+      <table class="dataTable">
+        <thead>
+          <tr>
+            <th class="colChk">
+              <input
+                type="checkbox"
+                class="rowCheck"
+                [checked]="filteredCompletedTasks.length > 0 && allVisibleSelected"
+                [disabled]="filteredCompletedTasks.length === 0"
+                (change)="toggleSelectAll($event)"
+                aria-label="Select all visible tasks"
+              />
+            </th>
+            <th class="colSno">S.No</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th class="colDt">Completed On</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of filteredCompletedTasks; let rowIndex = index">
+            <td class="colChk">
+              <input
+                type="checkbox"
+                class="rowCheck"
+                [checked]="isSelected(task.taskId)"
+                (change)="toggleRowSelection(task.taskId)"
+                [attr.aria-label]="'Select ' + task.taskTitle"
+              />
+            </td>
+            <td class="colSno">{{ rowIndex + 1 }}</td>
+            <td class="titleCol">{{ task.taskTitle }}</td>
+            <td class="descCol">{{ task.taskDescription || '-' }}</td>
+            <td class="colDt">{{ formatDdMmYyyy(task.completedDate) }}</td>
+          </tr>
+          <tr *ngIf="isLoading" class="emptyRow">
+            <td colspan="5" class="emptyMsg">
+              <div class="emptyBox">
+                <span>Loading completed tasks...</span>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && errorMessage" class="emptyRow">
+            <td colspan="5" class="emptyMsg">
+              <div class="emptyBox">
+                <span>{{ errorMessage }}</span>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && !errorMessage && filteredCompletedTasks.length === 0" class="emptyRow">
+            <td colspan="5" class="emptyMsg">
+              <div class="emptyBox">
+                <i class="bi bi-check2-square emptyIcon" aria-hidden="true"></i>
+                <span>No tasks in this list.</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

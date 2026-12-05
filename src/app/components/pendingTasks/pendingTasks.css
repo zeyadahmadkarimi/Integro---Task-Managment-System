@@ -1,0 +1,399 @@
+/* ==========================================================================
+   1. Pending Page Layout Hierarchy
+   ========================================================================== */
+.pendingPage {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #1f2937;
+}
+
+/* 1.1 Page Header */
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+  .pageHeader .pageTitle {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #111827;
+  }
+
+/* 1.2 Main Task List Box & Toolbar */
+.taskListBox {
+  height: 554px;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  padding: 15px 16px;
+  box-sizing: border-box;
+}
+
+  .taskListBox .boxHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .taskListBox .boxTitleGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+    .taskListBox .boxTitleGroup .countBadge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      background-color: #e5e7eb;
+      padding: 1px 7px;
+      border-radius: 2px;
+    }
+
+    .taskListBox .boxTitleGroup .selectionStatus {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+  .taskListBox .toolbarControls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+    .taskListBox .toolbarControls .selectionActions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 2px;
+    }
+
+      .taskListBox .toolbarControls .selectionActions .completeBtn {
+        height: 32px;
+        padding: 0 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
+        color: #111827;
+        border: 1px solid #9ca3af;
+        border-radius: 2px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        box-sizing: border-box;
+      }
+
+      .taskListBox .toolbarControls .selectionActions .completeBtn:hover {
+        background-color: #f1f5f9;
+        border-color: #64748b;
+      }
+
+      .taskListBox .toolbarControls .selectionActions .iconActionBtn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
+        color: #334155;
+        border: 1px solid #9ca3af;
+        border-radius: 2px;
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+        box-sizing: border-box;
+      }
+
+      .taskListBox .toolbarControls .selectionActions .iconActionBtn:hover {
+        background-color: #f1f5f9;
+        border-color: #64748b;
+        color: #0f172a;
+      }
+
+      .taskListBox .toolbarControls .selectionActions .iconActionBtn i {
+        line-height: 1;
+      }
+
+    .taskListBox .toolbarControls .sortSelect,
+    .taskListBox .toolbarControls .searchInput {
+      height: 32px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #9ca3af;
+      border-radius: 2px;
+      box-sizing: border-box;
+    }
+
+    .taskListBox .toolbarControls .sortSelect {
+      min-width: 165px;
+      padding: 0 34px 0 10px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%23111827' d='M3.2 5.5a.75.75 0 0 1 1.06 0L8 9.24l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.56a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px 12px;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+    }
+
+    .taskListBox .toolbarControls .sortSelect:focus,
+    .taskListBox .toolbarControls .sortSelect:focus-visible {
+      outline: none;
+      border-color: #9ca3af;
+    }
+
+    .taskListBox .toolbarControls .searchInput {
+      width: 185px;
+    }
+
+    .taskListBox .toolbarControls .searchInput:focus,
+    .taskListBox .toolbarControls .searchInput:focus-visible {
+      outline: none;
+      border-color: #9ca3af;
+    }
+
+/* 1.3 Table Section, Fixed Header & Scrollable Body */
+.taskListBox .tableSection {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+}
+
+  .taskListBox .tableSection .tableHeaderWrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    border-bottom: 1px solid #cbd5e1;
+    background-color: #f3f4f6;
+  }
+
+  .taskListBox .tableSection .tableHeaderWrapper::-webkit-scrollbar {
+    display: none;
+  }
+
+  .taskListBox .tableSection .tableBodyScroll {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .taskListBox .tableSection .tableBodyScroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .taskListBox .tableSection .taskTable {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+    .taskListBox .tableSection .taskTable th {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-right: 1px solid #e5e7eb;
+      box-sizing: border-box;
+    }
+
+    .taskListBox .tableSection .taskTable td {
+      min-height: 35px;
+      padding: 6px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+
+    .taskListBox .tableSection .taskTable th:last-child,
+    .taskListBox .tableSection .taskTable td:last-child {
+      border-right: none;
+    }
+
+    .taskListBox .tableSection .taskTable .colSelect {
+      width: 42px;
+      text-align: center;
+    }
+
+    .taskListBox .tableSection .taskTable .colIndex {
+      width: 56px;
+    }
+
+    .taskListBox .tableSection .taskTable .colDueDate {
+      width: 130px;
+    }
+
+    .taskListBox .tableSection .taskTable .rowCheck {
+      width: 14px;
+      height: 14px;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+
+    .taskListBox .tableSection .taskTable .rowCheck:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .taskListBox .tableSection .taskTable .titleCell {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .taskListBox .tableSection .taskTable .descriptionCell {
+      color: #4b5563;
+      text-align: justify;
+      overflow-wrap: break-word;
+      line-height: 1.45;
+    }
+
+/* 1.4 Empty State */
+.taskListBox .tableSection .emptyStateBox {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px;
+  gap: 8px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+  .taskListBox .tableSection .emptyStateBox .emptyIcon {
+    font-size: 56px;
+    line-height: 1;
+    color: #64748b;
+  }
+
+  .taskListBox .tableSection .emptyStateBox .emptyLabel {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+/* ==========================================================================
+   2. Responsive Rules
+   ========================================================================== */
+@media (max-width: 768px) {
+  .taskListBox .toolbarControls .searchInput {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   3. Dark Mode (Light-Black & Grey)
+   ========================================================================== */
+:host-context(body.dark-mode) .pendingPage {
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .pageHeader {
+  border-bottom-color: #323741;
+}
+
+:host-context(body.dark-mode) .pageHeader .pageTitle,
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup,
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable th,
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .titleCell {
+  color: #f3f4f6;
+}
+
+:host-context(body.dark-mode) .taskListBox {
+  background-color: #20242b;
+  border-color: #323741;
+}
+
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup .countBadge {
+  background-color: #2a2f38;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup .selectionStatus {
+  color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .completeBtn,
+:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .iconActionBtn {
+  background-color: #282d36;
+  border-color: #3b414d;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .completeBtn:hover,
+:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .iconActionBtn:hover {
+  background-color: #313742;
+  border-color: #4b5260;
+  color: #f9fafb;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .sortSelect,
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput {
+  background-color: #181b20;
+  border-color: #3b414d;
+  color: #f3f4f6;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .sortSelect {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%23e5e7eb' d='M3.2 5.5a.75.75 0 0 1 1.06 0L8 9.24l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.56a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput::placeholder {
+  color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection {
+  border-color: #323741;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .tableHeaderWrapper,
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable th {
+  background-color: #262b33;
+  border-bottom-color: #323741;
+  border-right-color: #323741;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable td {
+  border-bottom-color: #323741;
+  border-right-color: #323741;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .descriptionCell,
+:host-context(body.dark-mode) .taskListBox .tableSection .emptyStateBox .emptyIcon,
+:host-context(body.dark-mode) .taskListBox .tableSection .emptyStateBox .emptyLabel {
+  color: #9ca3af;
+}

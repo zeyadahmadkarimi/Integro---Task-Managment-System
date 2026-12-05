@@ -1,0 +1,217 @@
+<div class="homeContainer" id="homeDashboardView">
+  <div class="homeTwoCol">
+    <!-- Left Column: Summary Strip + Today's Tasks -->
+    <div class="leftStack">
+      <section class="summaryGrid" aria-label="Task Summary">
+        <div class="summaryCard">
+          <span class="summaryIcon" aria-hidden="true">
+            <i class="bi bi-card-checklist"></i>
+          </span>
+          <div class="summaryTextBlock">
+            <div class="summaryTitle">Total Tasks</div>
+            <div class="summaryValue" id="statTotal">{{ totalTasksCount }}</div>
+          </div>
+        </div>
+
+        <div class="summaryCard">
+          <span class="summaryIcon" aria-hidden="true">
+            <i class="bi bi-hourglass-split"></i>
+          </span>
+          <div class="summaryTextBlock">
+            <div class="summaryTitle">Pending</div>
+            <div class="summaryValue" id="statPending">{{ pendingTasksCount }}</div>
+          </div>
+        </div>
+
+        <div class="summaryCard">
+          <span class="summaryIcon" aria-hidden="true">
+            <i class="bi bi-gear"></i>
+          </span>
+          <div class="summaryTextBlock">
+            <div class="summaryTitle">Working</div>
+            <div class="summaryValue" id="statWorking">{{ workingTasksCount }}</div>
+          </div>
+        </div>
+
+        <div class="summaryCard">
+          <span class="summaryIcon" aria-hidden="true">
+            <i class="bi bi-patch-check"></i>
+          </span>
+          <div class="summaryTextBlock">
+            <div class="summaryTitle">Completed</div>
+            <div class="summaryValue" id="statCompleted">{{ completedTasksCount }}</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card todaysCard" id="todaysMainCard">
+        <div class="cardTop">
+          <div class="headingWithCount">
+            <h2 class="cardTitle">Today's Tasks</h2>
+            <span class="countPill" id="todaysCountBadge">{{ todaysActiveTasks.length }}</span>
+          </div>
+
+          <div class="bulkToolbar" id="bulkToolbar">
+            <span class="selectionHint" *ngIf="selectedTodayIds.size === 0">Select tasks to update</span>
+            <ng-container *ngIf="selectedTodayIds.size > 0">
+              <button
+                type="button"
+                class="btnBulkAction btnBulkPrimary"
+                (click)="applyBulkStatus('Working')"
+              >Start ({{ selectedTodayIds.size }})</button>
+              <button
+                type="button"
+                class="btnBulkAction"
+                (click)="applyBulkStatus('Completed')"
+              >Complete ({{ selectedTodayIds.size }})</button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="tableBox" id="todaysContainer">
+          <table class="dataTable todaysTable">
+            <thead>
+              <tr>
+                <th class="colCheck">
+                  <input
+                    type="checkbox"
+                    id="selectAllToday"
+                    class="taskCheckbox"
+                    title="Select All"
+                    [disabled]="todaysActiveTasks.length === 0"
+                    [checked]="todaysActiveTasks.length > 0 && areAllTodaySelected"
+                    (change)="toggleSelectAllToday($any($event.target).checked)"
+                  />
+                </th>
+                <th class="colSno">S.No</th>
+                <th>Task Title</th>
+                <th class="colStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody #todaysTbody *ngIf="todaysActiveTasks.length > 0">
+              <tr *ngFor="let taskItem of todaysActiveTasks; let rowIndex = index">
+                <td class="colCheck">
+                  <input
+                    type="checkbox"
+                    class="taskCheckbox"
+                    [checked]="selectedTodayIds.has(taskItem.id)"
+                    (change)="toggleTaskSelection(taskItem.id)"
+                  />
+                </td>
+                <td class="colSno">{{ rowIndex + 1 }}</td>
+                <td class="taskTitleCell">{{ taskItem.title }}</td>
+                <td class="colStatus">
+                  <span
+                    [class.statusTextWorking]="taskItem.status === 'Working'"
+                    [class.statusTextPending]="taskItem.status !== 'Working'"
+                  >{{ taskItem.status }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="todaysEmptyState" *ngIf="todaysActiveTasks.length === 0">
+            <i class="bi bi-calendar-check todaysEmptyIcon" aria-hidden="true"></i>
+            <p class="emptyText">No tasks scheduled for today.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Pending Tasks + Quick Note -->
+    <div class="rightStack">
+      <section class="card queueCard" id="pendingTasksCard">
+        <div class="cardTop">
+          <div class="headingWithCount">
+            <h2 class="cardTitle">Pending Tasks</h2>
+            <span class="countPill" id="queueTotalBadge" title="Total overdue pending tasks">{{ filteredPendingTasks.length }}</span>
+          </div>
+        </div>
+
+        <div class="tableBox" id="pendingTasksContainer">
+          <table class="dataTable queueTable">
+            <thead>
+              <tr>
+                <th class="colSno">S.No</th>
+                <th>Task Title</th>
+                <th class="colQueueDate">Due Date</th>
+                <th class="colQueueStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="visibleQueueTasks.length > 0">
+              <tr *ngFor="let taskItem of visibleQueueTasks; let rowIndex = index">
+                <td class="colSno">{{ rowIndex + 1 }}</td>
+                <td class="taskTitleCell">{{ taskItem.title }}</td>
+                <td class="colQueueDate">{{ formatDdMmYyyy(taskItem.dueDate) }}</td>
+                <td class="colQueueStatus">
+                  <span
+                    [class.statusTextWorking]="taskItem.status === 'Working'"
+                    [class.statusTextPending]="taskItem.status !== 'Working'"
+                  >{{ taskItem.status }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="queueEmptyState" *ngIf="visibleQueueTasks.length === 0">
+            <i class="bi bi-check2-square queueEmptyIcon" aria-hidden="true"></i>
+            <p class="emptyText">No pending tasks remaining.</p>
+          </div>
+        </div>
+
+        <div class="cardFooterAction">
+          <button type="button" class="linkOpenPage" id="openSelectedPageBtn" (click)="openPendingTasksPage()">
+            <span id="openSelectedPageLabel">View all pending</span>
+            <i class="bi bi-arrow-right linkArrowIcon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="card quickNoteCard" id="quickNoteCard" aria-label="Quick Note">
+        <form class="quickNoteForm" id="quickNoteForm" (ngSubmit)="addQuickNote()">
+          <input
+            #quickNoteInput
+            type="text"
+            id="quickNoteInput"
+            class="quickNoteInput"
+            maxlength="499"
+            placeholder="Add quick note..."
+            aria-label="Add quick note"
+            name="quickNote"
+            [(ngModel)]="newQuickNoteText"
+          />
+          <button
+            type="button"
+            id="voiceNoteBtn"
+            class="btnVoiceNote"
+            [class.listening]="isListeningNote"
+            aria-label="Voice typing"
+            (click)="toggleVoiceNote()"
+          >
+            <i class="bi bi-mic" aria-hidden="true"></i>
+          </button>
+          <button type="submit" class="btnNoteSave">Save</button>
+        </form>
+
+        <div class="quickNotesEmpty" id="quickNotesEmptyState" [hidden]="quickNotes.length > 0">
+          <i class="bi bi-journal-text quickNotesEmptyIcon" aria-hidden="true"></i>
+          <p class="quickNotesEmptyText">No quick notes yet.<br> Type or use voice input above and click Save.</p>
+        </div>
+
+        <ul class="quickNotesList" id="quickNotesList" *ngIf="quickNotes.length > 0">
+          <li class="quickNoteItem" *ngFor="let noteText of quickNotes; let noteIndex = index">
+            <div class="quickNoteTextBox">{{ noteText }}</div>
+            <div class="quickNoteActionCell">
+              <button
+                type="button"
+                class="btnNoteRemove"
+                aria-label="Remove note"
+                (click)="removeQuickNote(noteIndex)"
+              >&#10005;</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>

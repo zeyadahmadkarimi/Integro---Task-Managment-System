@@ -1,0 +1,71 @@
+<div class="helpContainer">
+  <div class="pageHeader">
+    <h2>Help Center</h2>
+  </div>
+
+  <div class="helpPanel">
+    <div class="tabBar" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tabButton"
+        *ngFor="let section of helpSections"
+        [class.isActive]="section.id === activeSection.id"
+        [attr.aria-selected]="section.id === activeSection.id"
+        (click)="selectSection(section.id)"
+      >
+        {{ section.title }}
+      </button>
+    </div>
+
+    <div class="contentPanel">
+      <p class="sectionSummary">{{ activeSection.summary }}</p>
+
+      <div class="supportGrid" *ngIf="activeSection.id === 'contact-support'; else nonSupportView">
+        <div class="contactCard">
+          <div class="contactRow" *ngFor="let detail of activeSection.contactDetails">
+            <span class="contactLabel">{{ detail.label }}</span>
+            <span class="contactValue">
+              <a *ngIf="detail.linkUrl; else plainValue" [href]="detail.linkUrl">{{ detail.value }}</a>
+              <ng-template #plainValue>{{ detail.value }}</ng-template>
+            </span>
+          </div>
+        </div>
+
+        <div class="mailChecklistCard">
+          <h4>What to include in email</h4>
+          <ul>
+            <li *ngFor="let item of activeSection.mailChecklist">{{ item }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <ng-template #nonSupportView>
+        <div class="faqAccordionList" *ngIf="activeSection.id === 'faqs'; else guideGridView">
+          <details class="faqAccordionItem" *ngFor="let item of activeSection.guideItems">
+            <summary class="faqSummary">
+              <span class="faqTitleGroup">
+                <span class="stepNumber">{{ item.stepNumber }}</span>
+                <span class="faqQuestion">{{ item.title }}</span>
+              </span>
+              <i class="bi bi-chevron-down faqArrow" aria-hidden="true"></i>
+            </summary>
+            <p class="faqAnswer">{{ item.description }}</p>
+          </details>
+        </div>
+
+        <ng-template #guideGridView>
+          <div class="guideGrid">
+            <div class="guideCard" *ngFor="let item of activeSection.guideItems">
+              <div class="guideHeader">
+                <span class="stepNumber">{{ item.stepNumber }}</span>
+                <h4>{{ item.title }}</h4>
+              </div>
+              <p class="guideDescription">{{ item.description }}</p>
+            </div>
+          </div>
+        </ng-template>
+      </ng-template>
+    </div>
+  </div>
+</div>

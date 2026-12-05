@@ -1,0 +1,174 @@
+<div class="tasks-page">
+  <div class="page-header">
+    <h2 class="page-title">Tasks</h2>
+    <span class="page-date">{{ formattedToday }}</span>
+  </div>
+
+  <!-- Simple Classic Popup -->
+  <div *ngIf="popupData" class="popup-backdrop" (click)="closePopup()">
+    <div class="popup-box" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="popup-head">
+        <span>{{ popupData.heading }}</span>
+        <button type="button" class="popup-close" (click)="closePopup()" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="popup-content">
+        <div class="popup-line">
+          <span class="popup-key">Task Name:</span>
+          <span>{{ popupData.title }}</span>
+        </div>
+        <div class="popup-line">
+          <span class="popup-key">Status:</span>
+          <span>{{ popupData.status }}</span>
+        </div>
+        <div class="popup-line">
+          <span class="popup-key">Due Date:</span>
+          <span>{{ popupData.dueDate || 'Not set' }}</span>
+        </div>
+        <div class="popup-line" *ngIf="popupData.description">
+          <span class="popup-key">Details:</span>
+          <span>{{ popupData.description }}</span>
+        </div>
+      </div>
+      <div class="popup-foot">
+        <button type="button" class="btn-save" (click)="closePopup()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Task Form -->
+  <div class="classic-box">
+    <div class="box-title">{{ editingTaskId !== null ? 'Edit Task' : 'Add New Task' }}</div>
+
+    <form (ngSubmit)="saveTask()" novalidate>
+      <div class="row-three">
+        <div class="input-group">
+          <label for="taskTitle">Task Title</label>
+          <input
+            id="taskTitle"
+            name="taskTitle"
+            type="text"
+            [(ngModel)]="taskTitle"
+            placeholder="Enter task title (e.g., DBMS Lab Assignment)"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="taskStatus">Status</label>
+          <select id="taskStatus" name="taskStatus" [(ngModel)]="taskStatus">
+            <option value="Pending">Pending</option>
+            <option value="Working">Working</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="taskDueDate">Due Date</label>
+          <input
+            id="taskDueDate"
+            name="taskDueDate"
+            type="date"
+            [(ngModel)]="taskDueDate"
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="taskDescription">Description</label>
+        <textarea
+          id="taskDescription"
+          name="taskDescription"
+          rows="2"
+          [(ngModel)]="taskDescription"
+          placeholder="Short note or details..."
+        ></textarea>
+      </div>
+
+      <div class="button-right">
+        <button type="submit" class="btn-save">
+          {{ editingTaskId !== null ? 'Update Task' : 'Add Task' }}
+        </button>
+        <button
+          *ngIf="editingTaskId !== null"
+          type="button"
+          class="btn-cancel"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Working Tasks Table -->
+  <div class="classic-box">
+    <div class="box-header-flex">
+      <div class="box-title-inline">
+        <span>Working Tasks</span>
+        <span class="badge-num">{{ workingTasks.length }}</span>
+      </div>
+
+      <div class="toolbar-right">
+        <select aria-label="Sort tasks" [(ngModel)]="sortBy" class="tool-select">
+          <option value="newest">Sort: Newest</option>
+          <option value="dueDate">Sort: Due Date</option>
+          <option value="title">Sort: Title (A-Z)</option>
+        </select>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search task..."
+          class="tool-search"
+          aria-label="Search task"
+        />
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th class="col-st">Status</th>
+            <th class="col-dt">Due Date</th>
+            <th class="col-act">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of workingTasks; let idx = index">
+            <td class="col-num">{{ idx + 1 }}</td>
+            <td class="title-col">{{ task.title }}</td>
+            <td class="desc-col">{{ task.description || '-' }}</td>
+            <td class="col-st">
+              <select
+                [value]="task.status"
+                (change)="quickStatusChange(task.id, $event)"
+                class="row-select"
+                [attr.aria-label]="'Status for ' + task.title"
+              >
+                <option value="Pending">Pending</option>
+                <option value="Working">Working</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </td>
+            <td class="col-dt">{{ task.dueDate || '-' }}</td>
+            <td class="col-act">
+              <button type="button" class="btn-act" (click)="startEdit(task)">Edit</button>
+              <button type="button" class="btn-act btn-del" (click)="deleteTask(task.id)">
+                Delete
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="workingTasks.length === 0">
+            <td colspan="6" class="empty-msg">No working tasks right now.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,1 +1,50 @@
-/* You can add global styles to this file, and also import other style files */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f4f6f9;
+  color: #1e293b;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+body.dark-mode,
+body.dark-mode .portal-shell,
+body.dark-mode .main-content-area {
+  background-color: #181b20;
+  color: #e5e7eb;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode label {
+  color: #f3f4f6;
+}
+
+body.dark-mode table,
+body.dark-mode th,
+body.dark-mode td {
+  border-color: #323741;
+  color: #e5e7eb;
+}
+
+body.dark-mode th {
+  background-color: #262b33;
+  color: #d1d5db;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #181b20;
+  border-color: #3b414d;
+  color: #f3f4f6;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #9ca3af;
+}

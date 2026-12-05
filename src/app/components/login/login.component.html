@@ -1,0 +1,679 @@
+<div class="login-wrapper">
+  <div class="auth-split-shell">
+    <!-- ==================== LEFT SIDE: AUTH PANEL ==================== -->
+    <div class="auth-left-panel">
+      <div class="login-card">
+        <div class="top-nav" *ngIf="showTopBackArrow">
+          <button
+            type="button"
+            class="icon-back-btn"
+            (click)="handleBackNavigation()"
+            aria-label="Go back"
+            title="Back"
+          >
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="brand-header">
+          <img
+            src="/integro-login-logo.svg"
+            alt="Integro Logo"
+            width="96"
+            height="98"
+            class="brand-logo"
+          />
+          <p class="brand-tagline">Integrated Task &amp; Productivity Management System</p>
+
+          <p *ngIf="activeView === 'register' && registerStep > 1" class="user-email-label">
+            {{ registerEmail }}
+          </p>
+
+          <h2 class="welcome-heading">
+            <ng-container *ngIf="activeView === 'login'">Welcome to Integro</ng-container>
+            <ng-container *ngIf="activeView === 'forgot' && !forgotOtpVerified">Forgot Password</ng-container>
+            <ng-container *ngIf="activeView === 'forgot' && forgotOtpVerified">Reset Password</ng-container>
+            <ng-container *ngIf="activeView === 'register' && registerStep === 1">Create Account</ng-container>
+            <ng-container *ngIf="activeView === 'register' && registerStep === 2">Verify Email</ng-container>
+            <ng-container *ngIf="activeView === 'register' && registerStep === 3">Add Details</ng-container>
+            <ng-container *ngIf="activeView === 'register' && registerStep === 4">Add Name</ng-container>
+            <ng-container *ngIf="activeView === 'register' && registerStep === 5">Create Password</ng-container>
+          </h2>
+
+          <p *ngIf="activeView === 'register' && registerStep === 3" class="step-note">
+            Add your country/region and birthdate to personalize your tasks and schedule.
+          </p>
+        </div>
+
+        <!-- Inline Notice Strip -->
+        <div *ngIf="errorMessage" class="static-notice error-notice" role="alert">
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <div *ngIf="infoMessage && !errorMessage" class="static-notice info-notice" role="status">
+          <span>{{ infoMessage }}</span>
+        </div>
+
+        <!-- ==================== 1. LOGIN ==================== -->
+        <form
+          *ngIf="activeView === 'login'"
+          ngNativeValidate
+          (ngSubmit)="onLogin()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              [(ngModel)]="username"
+              placeholder="Enter username"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-row">
+              <input
+                id="password"
+                name="password"
+                [type]="showLoginPassword ? 'text' : 'password'"
+                [(ngModel)]="password"
+                placeholder="Enter password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-btn"
+                (click)="showLoginPassword = !showLoginPassword"
+              >
+                {{ showLoginPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="captcha-row">
+              <div class="captcha-box">{{ captchaCode }}</div>
+              <input
+                id="captchaInput"
+                name="captchaInput"
+                type="text"
+                [(ngModel)]="captchaInput"
+                placeholder="Enter captcha"
+                maxlength="6"
+                class="captcha-input"
+                aria-label="Enter captcha"
+                required
+              />
+              <button type="button" class="refresh-btn" (click)="generateCaptcha()">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="between-row">
+            <label class="checkbox-row">
+              <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="link-btn" (click)="switchView('forgot')">
+              Forgot Password?
+            </button>
+          </div>
+
+          <button type="submit" class="primary-btn">Log In</button>
+
+          <div class="bottom-links">
+            <span>Don't have an account?</span>
+            <button type="button" class="link-btn" (click)="switchView('register')">
+              Create Account
+            </button>
+          </div>
+        </form>
+
+        <!-- ==================== 2. FORGOT PASSWORD ==================== -->
+        <form
+          *ngIf="activeView === 'forgot' && !forgotOtpVerified"
+          ngNativeValidate
+          (ngSubmit)="forgotOtpSent ? verifyForgotOtp() : sendForgotOtp()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="resetIdentifier">Registered Email or Mobile Number *</label>
+            <input
+              id="resetIdentifier"
+              name="resetIdentifier"
+              type="text"
+              [(ngModel)]="resetIdentifier"
+              [disabled]="forgotOtpSent"
+              placeholder="Enter email or 10-digit mobile"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="forgotCaptchaInput">Security Verification *</label>
+            <div class="captcha-row">
+              <div class="captcha-box">{{ forgotCaptchaQuestion }}</div>
+              <input
+                id="forgotCaptchaInput"
+                name="forgotCaptchaInput"
+                type="text"
+                inputmode="numeric"
+                [(ngModel)]="forgotCaptchaInput"
+                [disabled]="forgotOtpSent"
+                placeholder="Answer"
+                maxlength="3"
+                class="captcha-input"
+                aria-label="Enter captcha answer"
+                required
+              />
+              <button
+                type="button"
+                class="refresh-btn"
+                [disabled]="forgotOtpSent"
+                (click)="generateForgotCaptcha()"
+                aria-label="Refresh captcha"
+                title="Refresh captcha"
+              >
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <button *ngIf="!forgotOtpSent" type="submit" class="primary-btn">Send OTP</button>
+
+          <div *ngIf="forgotOtpSent" class="inline-otp-block">
+            <div class="form-group">
+              <label for="forgotOtpInput">Enter OTP *</label>
+              <input
+                id="forgotOtpInput"
+                name="forgotOtpInput"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                [(ngModel)]="forgotOtpInput"
+                placeholder="Enter 6-digit OTP"
+                autocomplete="one-time-code"
+                required
+              />
+            </div>
+
+            <div class="between-row">
+              <span></span>
+              <button
+                type="button"
+                class="link-btn"
+                [disabled]="forgotResendCooldown > 0"
+                (click)="sendForgotOtp()"
+              >
+                {{ forgotResendCooldown > 0 ? 'Resend OTP in ' + forgotResendCooldown + 'sec' : 'Resend OTP' }}
+              </button>
+            </div>
+
+            <button type="submit" class="primary-btn">Verify OTP</button>
+          </div>
+
+          <div class="bottom-links">
+            <button type="button" class="link-btn" (click)="switchView('login')">
+              Back to Log In
+            </button>
+          </div>
+        </form>
+
+        <!-- Forgot Step 2: Reset Password -->
+        <form
+          *ngIf="activeView === 'forgot' && forgotOtpVerified"
+          ngNativeValidate
+          (ngSubmit)="verifyForgotOtpAndReset()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="newPassword">New Password *</label>
+            <input
+              id="newPassword"
+              name="newPassword"
+              [type]="showResetPasswords ? 'text' : 'password'"
+              [(ngModel)]="newPassword"
+              placeholder="Enter new password"
+              required
+            />
+          </div>
+
+          <div class="classic-pwd-meta">
+            <span class="classic-strength-text">
+              Password strength:
+              <strong
+                [class.strength-weak]="resetPasswordStrength === 'Weak'"
+                [class.strength-medium]="resetPasswordStrength === 'Medium'"
+                [class.strength-strong]="resetPasswordStrength === 'Strong'"
+              >
+                {{ resetPasswordStrength }}
+              </strong>
+            </span>
+          </div>
+
+          <ul class="pwd-rules-list">
+            <li
+              *ngFor="let rule of resetPasswordRules"
+              class="pwd-rule-item"
+              [class.rule-met]="rule.met"
+            >
+              {{ rule.label }}
+            </li>
+          </ul>
+
+          <div class="form-group">
+            <label for="confirmNewPassword">Confirm New Password *</label>
+            <input
+              id="confirmNewPassword"
+              name="confirmNewPassword"
+              [type]="showResetPasswords ? 'text' : 'password'"
+              [(ngModel)]="confirmNewPassword"
+              placeholder="Re-enter new password"
+              required
+            />
+          </div>
+
+          <div class="password-meta-row">
+            <label class="checkbox-row">
+              <input type="checkbox" name="showResetPasswords" [(ngModel)]="showResetPasswords" />
+              <span>Show password</span>
+            </label>
+          </div>
+
+          <button type="submit" class="primary-btn">Reset Password</button>
+
+          <div class="bottom-links">
+            <button type="button" class="link-btn" (click)="switchView('login')">
+              Back to Log In
+            </button>
+          </div>
+        </form>
+
+        <!-- ==================== 3. CREATE ACCOUNT (5 STEPS) ==================== -->
+        <form
+          *ngIf="activeView === 'register' && registerStep === 1"
+          ngNativeValidate
+          (ngSubmit)="submitRegisterContact()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="registerEmail">Email Address *</label>
+            <input
+              id="registerEmail"
+              name="registerEmail"
+              type="email"
+              [(ngModel)]="registerEmail"
+              placeholder="Enter email address"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="registerMobile">Mobile Number *</label>
+            <input
+              id="registerMobile"
+              name="registerMobile"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              [(ngModel)]="registerMobile"
+              placeholder="Enter 10-digit mobile number"
+              autocomplete="tel"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-btn">Next</button>
+
+          <div class="bottom-links">
+            <span>Already have an account?</span>
+            <button type="button" class="link-btn" (click)="switchView('login')">
+              Log In
+            </button>
+          </div>
+        </form>
+
+        <form
+          *ngIf="activeView === 'register' && registerStep === 2"
+          ngNativeValidate
+          (ngSubmit)="verifyRegisterEmailOtp()"
+          (input)="clearError()"
+        >
+          <p class="simple-desc">
+            Enter the 6-digit verification code sent to <strong>{{ registerEmail }}</strong>.
+          </p>
+
+          <div class="form-group">
+            <label for="registerOtpInput">Verification Code *</label>
+            <input
+              id="registerOtpInput"
+              name="registerOtpInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              [(ngModel)]="registerOtpInput"
+              placeholder="Enter 6-digit code"
+              autocomplete="one-time-code"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-btn">Next</button>
+
+          <div class="bottom-links">
+            <button
+              type="button"
+              class="link-btn"
+              [disabled]="registerResendCooldown > 0"
+              (click)="resendRegisterOtp()"
+            >
+              {{ registerResendCooldown > 0 ? 'Resend code in ' + registerResendCooldown + 's' : 'Resend code' }}
+            </button>
+          </div>
+        </form>
+
+        <form
+          *ngIf="activeView === 'register' && registerStep === 3"
+          ngNativeValidate
+          (ngSubmit)="submitRegisterDetails()"
+          (input)="clearError()"
+          (change)="clearError()"
+        >
+          <div class="form-group">
+            <label for="country">Country/Region *</label>
+            <input
+              id="country"
+              name="country"
+              type="text"
+              [(ngModel)]="country"
+              placeholder="Enter country/region"
+              required
+            />
+          </div>
+
+          <div class="dob-row">
+            <div class="form-group">
+              <label for="dobMonth">Month *</label>
+              <select id="dobMonth" name="dobMonth" [(ngModel)]="dobMonth" required>
+                <option value="" disabled>Select</option>
+                <option *ngFor="let m of months" [value]="m.value">{{ m.label }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dobDay">Day *</label>
+              <input
+                id="dobDay"
+                name="dobDay"
+                type="text"
+                inputmode="numeric"
+                maxlength="2"
+                [(ngModel)]="dobDay"
+                placeholder="DD"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="dobYear">Year *</label>
+              <input
+                id="dobYear"
+                name="dobYear"
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                [(ngModel)]="dobYear"
+                placeholder="YYYY"
+                required
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">Next</button>
+        </form>
+
+        <form
+          *ngIf="activeView === 'register' && registerStep === 4"
+          ngNativeValidate
+          (ngSubmit)="submitRegisterName()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input
+              id="firstName"
+              name="firstName"
+              type="text"
+              [(ngModel)]="firstName"
+              placeholder="Enter first name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="middleName">Middle Name</label>
+            <input
+              id="middleName"
+              name="middleName"
+              type="text"
+              [(ngModel)]="middleName"
+              placeholder="Enter middle name (optional)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input
+              id="lastName"
+              name="lastName"
+              type="text"
+              [(ngModel)]="lastName"
+              placeholder="Enter last name"
+              required
+            />
+          </div>
+
+          <div class="checkbox-block">
+            <label class="checkbox-row align-top">
+              <input type="checkbox" name="receiveOffers" [(ngModel)]="receiveOffers" />
+              <span>I would like information, tips, and offers about Integro products and offers.</span>
+            </label>
+          </div>
+
+          <p class="legal-note">
+            By selecting Next, I agree to the Integro
+            <a href="/service-agreement" target="_blank" rel="noopener noreferrer">Service Agreement</a>
+            and
+            <a href="/privacy-statement" target="_blank" rel="noopener noreferrer">Privacy Statement</a>.
+          </p>
+
+          <button type="submit" class="primary-btn">Next</button>
+        </form>
+
+        <form
+          *ngIf="activeView === 'register' && registerStep === 5"
+          ngNativeValidate
+          (ngSubmit)="submitRegisterPassword()"
+          (input)="clearError()"
+        >
+          <div class="form-group">
+            <label for="registerPassword">Password *</label>
+            <input
+              id="registerPassword"
+              name="registerPassword"
+              [type]="showRegisterPasswords ? 'text' : 'password'"
+              [(ngModel)]="registerPassword"
+              placeholder="Create password"
+              required
+            />
+          </div>
+
+          <div class="classic-pwd-meta">
+            <span class="classic-strength-text">
+              Password strength:
+              <strong
+                [class.strength-weak]="registerPasswordStrength === 'Weak'"
+                [class.strength-medium]="registerPasswordStrength === 'Medium'"
+                [class.strength-strong]="registerPasswordStrength === 'Strong'"
+              >
+                {{ registerPasswordStrength }}
+              </strong>
+            </span>
+          </div>
+
+          <ul class="pwd-rules-list">
+            <li
+              *ngFor="let rule of registerPasswordRules"
+              class="pwd-rule-item"
+              [class.rule-met]="rule.met"
+            >
+              {{ rule.label }}
+            </li>
+          </ul>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              [type]="showRegisterPasswords ? 'text' : 'password'"
+              [(ngModel)]="confirmPassword"
+              placeholder="Re-enter password"
+              required
+            />
+          </div>
+
+          <div class="checkbox-block">
+            <label class="checkbox-row">
+              <input type="checkbox" name="showRegisterPasswords" [(ngModel)]="showRegisterPasswords" />
+              <span>Show password</span>
+            </label>
+          </div>
+
+          <button type="submit" class="primary-btn">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== RIGHT SIDE: WORKSPACE OVERVIEW ==================== -->
+    <aside class="auth-right-panel" aria-label="Integro Workspace Overview">
+      <div class="dual-page-scroll triple-section-mode">
+        <section class="dual-section">
+          <h2 class="dual-section-heading">Dashboard</h2>
+
+          <div class="dual-row-split features-left-icon-right">
+            <div class="dual-feature-stack">
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-card-checklist"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Task Tracking</div>
+                  <p class="mini-desc">Manage today's tasks across Total Tasks, Pending, Working, and Completed states.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-list-ul"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Task Queue</div>
+                  <p class="mini-desc">Track upcoming and pending items with due dates and clear priority order.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Study Timer &amp; Quick Notes</div>
+                  <p class="mini-desc">Use 20/25/45 min focus presets and jot quick notes right from your workspace.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dual-visual-slot" aria-hidden="true">
+              <div class="section-icon-box"><i class="bi bi-window-sidebar"></i></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dual-section">
+          <h2 class="dual-section-heading">Task Reports</h2>
+
+          <div class="dual-row-split features-left-icon-right">
+            <div class="dual-feature-stack">
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Status &amp; Date Filtering</div>
+                  <p class="mini-desc">Filter completed, pending, and active tasks by date range and status.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Quick Task Search</div>
+                  <p class="mini-desc">Search across task titles and scheduled queue items in seconds.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Progress &amp; Alerts</div>
+                  <p class="mini-desc">Review daily completion counts and stay updated with due reminders.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dual-visual-slot" aria-hidden="true">
+              <div class="section-icon-box"><i class="bi bi-file-earmark-bar-graph"></i></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dual-section">
+          <h2 class="dual-section-heading">Help Section</h2>
+
+          <div class="dual-row-split features-left-icon-right">
+            <div class="dual-feature-stack">
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-book"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">User Guide</div>
+                  <p class="mini-desc">Switch smoothly between Home, Tasks, Pending Tasks, Completed Tasks, and Profile.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">Account &amp; Profile</div>
+                  <p class="mini-desc">Manage profile details, sign-in preferences, and password recovery.</p>
+                </div>
+              </div>
+
+              <div class="dual-mini-row">
+                <span class="mini-icon" aria-hidden="true"><i class="bi bi-question-circle"></i></span>
+                <div class="dual-mini-copy">
+                  <div class="mini-title">FAQs &amp; Support</div>
+                  <p class="mini-desc">Find answers to everyday workflow questions and support steps.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dual-visual-slot" aria-hidden="true">
+              <div class="section-icon-box"><i class="bi bi-book-half"></i></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>

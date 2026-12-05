@@ -1,0 +1,282 @@
+<div class="profilePage">
+  <main class="profileContainer">
+    <div class="pageHeader">
+      <h1 class="pageTitle">Profile</h1>
+    </div>
+
+    <!-- Top Row: User Summary + Notification Preferences + Latest Activity -->
+    <section class="summaryGrid">
+      <div class="profileCard userSummaryCard">
+        <div class="userAvatar" aria-hidden="true">{{ userInitial }}</div>
+        <div class="userDetails">
+          <h2 class="userName">{{ fullName }}</h2>
+          <div class="userEmail" *ngIf="savedEmail">{{ savedEmail }}</div>
+          <div class="userBio" *ngIf="savedBio">{{ savedBio }}</div>
+          <div class="userJoined" *ngIf="memberSince">
+            Member Since: <strong>{{ memberSince }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="profileCard preferencesCard">
+        <div class="cardSubtitle">Notification Preferences</div>
+        <div class="checkboxList">
+          <label class="checkboxItem">
+            <input type="checkbox" name="notifyTaskReminders" [(ngModel)]="notifyTaskReminders" />
+            <span>Task deadlines &amp; reminders</span>
+          </label>
+          <label class="checkboxItem">
+            <input type="checkbox" name="notifySecurityAlerts" [(ngModel)]="notifySecurityAlerts" />
+            <span>Security &amp; login alerts</span>
+          </label>
+          <label class="checkboxItem">
+            <input type="checkbox" name="notifyProductUpdates" [(ngModel)]="notifyProductUpdates" />
+            <span>Integro workspace updates</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="profileCard activityCard">
+        <div class="cardSubtitle">Latest Activity</div>
+        <div class="activityList">
+          <div class="activityRow">
+            <span class="activityLabel">IP</span>
+            <span class="activityValue">{{ lastLoginIp || '—' }}</span>
+          </div>
+          <div class="activityRow">
+            <span class="activityLabel">Location</span>
+            <span class="activityValue">{{ lastLoginLocation || '—' }}</span>
+          </div>
+          <div class="activityRow">
+            <span class="activityLabel">Time</span>
+            <span class="activityValue">{{ lastLoginTime || '—' }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Personal Information + Change Password -->
+    <section class="formsGrid">
+      <!-- Personal Information Form -->
+      <div class="profileCard personalInfoCard">
+        <h2 class="sectionTitle">Personal Information</h2>
+
+        <form (ngSubmit)="savePersonalInfo()" novalidate>
+          <div class="grid3Col">
+            <div class="formField">
+              <label for="firstName">First Name</label>
+              <input id="firstName" name="firstName" type="text" [(ngModel)]="firstName" required />
+            </div>
+
+            <div class="formField">
+              <label for="middleName">Middle Name</label>
+              <input id="middleName" name="middleName" type="text" [(ngModel)]="middleName" />
+            </div>
+
+            <div class="formField">
+              <label for="lastName">Last Name</label>
+              <input id="lastName" name="lastName" type="text" [(ngModel)]="lastName" required />
+            </div>
+          </div>
+
+          <div class="grid2Col">
+            <div class="formField">
+              <label for="country">Country/Region</label>
+              <input id="country" name="country" type="text" [(ngModel)]="country" required />
+            </div>
+
+            <div class="formField">
+              <label for="emailAddress">Email Address</label>
+              <input
+                id="emailAddress"
+                name="email"
+                type="email"
+                [(ngModel)]="email"
+                readonly
+              />
+            </div>
+          </div>
+
+          <div class="grid3Col">
+            <div class="formField">
+              <label for="dobMonth">Date of Birth</label>
+              <select id="dobMonth" name="dobMonth" [(ngModel)]="dobMonth" required>
+                <option value="">Select month</option>
+                <option *ngFor="let monthItem of months" [value]="monthItem.value">
+                  {{ monthItem.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="formField">
+              <label for="dobDay">Day</label>
+              <input
+                id="dobDay"
+                name="dobDay"
+                type="text"
+                inputmode="numeric"
+                maxlength="2"
+                [(ngModel)]="dobDay"
+                placeholder="DD"
+                required
+              />
+            </div>
+
+            <div class="formField">
+              <label for="dobYear">Year</label>
+              <input
+                id="dobYear"
+                name="dobYear"
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                [(ngModel)]="dobYear"
+                placeholder="YYYY"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="formField">
+            <label for="bio">About / Bio</label>
+            <input
+              id="bio"
+              name="bio"
+              type="text"
+              maxlength="120"
+              [(ngModel)]="bio"
+              placeholder="Short bio or role note"
+            />
+          </div>
+
+          <div class="buttonGroup">
+            <button type="submit" class="btnPrimary">Save Changes</button>
+            <button type="button" class="btnSecondary" (click)="discardChanges()">Discard</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Change Password Form -->
+      <div class="profileCard changePasswordCard">
+        <h2 class="sectionTitle">Change Password</h2>
+
+        <form (ngSubmit)="updatePassword()" novalidate>
+          <div class="formField">
+            <label for="currentPassword">Current Password</label>
+            <input
+              id="currentPassword"
+              name="currentPassword"
+              type="password"
+              [(ngModel)]="currentPassword"
+              required
+            />
+          </div>
+
+          <div class="grid2Col">
+            <div class="formField">
+              <label for="newPassword">New Password</label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                [type]="canTogglePasswords && showPasswords ? 'text' : 'password'"
+                [(ngModel)]="newPassword"
+                (ngModelChange)="onPasswordInput()"
+                required
+              />
+            </div>
+
+            <div class="formField">
+              <label for="confirmPassword">Confirm New Password</label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                [type]="canTogglePasswords && showPasswords ? 'text' : 'password'"
+                [(ngModel)]="confirmPassword"
+                (ngModelChange)="onPasswordInput()"
+                required
+              />
+            </div>
+          </div>
+
+          <label class="showPasswordCheckbox" [class.disabledText]="!canTogglePasswords">
+            <input
+              type="checkbox"
+              name="showPasswords"
+              [(ngModel)]="showPasswords"
+              [disabled]="!canTogglePasswords"
+            />
+            <span>Show new password &amp; confirm password</span>
+          </label>
+
+          <div class="passwordRules">
+            <ul class="rulesColumn">
+              <li
+                *ngFor="let rule of primaryPasswordRules"
+                class="ruleItem"
+                [class.valid]="rule.isValid"
+                [class.invalid]="!rule.isValid"
+              >
+                <i
+                  class="bi"
+                  [ngClass]="rule.isValid ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"
+                  aria-hidden="true"
+                ></i>
+                <span>{{ rule.label }}</span>
+              </li>
+            </ul>
+
+            <ul class="rulesColumn">
+              <li
+                *ngFor="let rule of secondaryPasswordRules"
+                class="ruleItem"
+                [class.valid]="rule.isValid"
+                [class.invalid]="!rule.isValid"
+              >
+                <i
+                  class="bi"
+                  [ngClass]="rule.isValid ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"
+                  aria-hidden="true"
+                ></i>
+                <span>{{ rule.label }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="buttonGroup">
+            <button type="submit" class="btnPrimary">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation / Alert Modal -->
+  <div
+    *ngIf="isPopupOpen"
+    class="modalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="popupTitle"
+    (click)="closePopup()"
+  >
+    <div class="modalBox" (click)="$event.stopPropagation()">
+      <div class="modalHeader">
+        <h3 class="modalTitle">{{ popupTitle }}</h3>
+        <button
+          type="button"
+          class="modalCloseBtn"
+          aria-label="Close popup"
+          (click)="closePopup()"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modalBody">
+        <p>{{ popupMessage }}</p>
+      </div>
+      <div class="modalFooter">
+        <button type="button" class="btnPrimary" (click)="closePopup()">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
