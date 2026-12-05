@@ -1,36 +1,71 @@
-<aside class="left-sidebar">
+<aside class="left-sidebar" [class.mobile-open]="isMobileOpen">
   <nav class="sidebar-nav" aria-label="Primary Navigation">
-    <a routerLink="/homePage" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/homePage"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-house-door nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Home</span>
     </a>
 
-    <a routerLink="/tasks" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/tasks"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-list-check nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Tasks</span>
     </a>
 
-    <a routerLink="/pendingTasks" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/pendingTasks"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-hourglass-split nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Pending Tasks</span>
     </a>
 
-    <a routerLink="/completedTasks" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/completedTasks"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-check2-square nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Completed Tasks</span>
     </a>
 
-    <a routerLink="/taskReports" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/taskReports"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-bar-chart-line nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Task Reports</span>
     </a>
 
-    <a routerLink="/helpCenter" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/helpCenter"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-question-circle nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Help Center</span>
     </a>
 
-    <a routerLink="/profile" routerLinkActive="active-link" class="sidebar-link">
+    <a
+      routerLink="/profilePage"
+      routerLinkActive="active-link"
+      class="sidebar-link"
+      (click)="onOptionClick()"
+    >
       <i class="bi bi-person-circle nav-icon" aria-hidden="true"></i>
       <span class="nav-label">Profile</span>
     </a>
