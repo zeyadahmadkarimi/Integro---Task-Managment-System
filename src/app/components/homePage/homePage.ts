@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
+import { NoteService, QuickNoteItem } from '../../services/note.service';
 
 /* ==========================================================================
 1. Types & Interfaces
@@ -38,7 +39,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly maxTodayTitleLength = 55;
   private readonly maxPendingRows = 5;
   private readonly maxNoteLength = 499;
-  private readonly notesStorageKey = 'taskportal_quick_notes_v1';
 
   todayIso = this.getTodayIso();
 
@@ -46,9 +46,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   selectedTodayIds = new Set<number>();
   isLoadingTasks = false;
 
-  quickNotes: string[] = [];
+  quickNotes: QuickNoteItem[] = [];
   newQuickNoteText = '';
   isListeningNote = false;
+  isSavingNote = false;
 
   private voiceRecognition: any = null;
   private textBeforeVoice = '';
@@ -60,6 +61,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private taskService: TaskService,
+    private noteService: NoteService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -68,7 +70,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   ngOnInit(): void {
     this.fetchTasks();
-    this.quickNotes = this.loadNotes();
+    this.loadNotes();
     this.setupVoiceTyping();
   }
 
@@ -232,26 +234,61 @@ export class HomeComponent implements OnInit, OnDestroy {
   /* ------------------------------------------------------------------------
      2.6 Quick Notes & Voice Typing
      ------------------------------------------------------------------------ */
+  loadNotes(): void {
+    this.noteService.getNotes().subscribe({
+      next: (items: QuickNoteItem[]) => {
+        this.quickNotes = (items || []).map((note) => ({
+          ...note,
+          content: String(note.content || '').slice(0, this.maxNoteLength)
+        }));
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Quick notes load error:', err);
+        this.quickNotes = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   addQuickNote(): void {
     if (this.isListeningNote && this.voiceRecognition) {
       this.voiceRecognition.stop();
     }
 
     const trimmedValue = this.newQuickNoteText.trim().slice(0, this.maxNoteLength);
-    if (!trimmedValue) {
+    if (!trimmedValue || this.isSavingNote) {
       return;
     }
 
-    this.quickNotes = [trimmedValue, ...this.quickNotes];
-    this.saveNotes();
-    this.newQuickNoteText = '';
-    this.textBeforeVoice = '';
-    this.committedVoiceText = '';
+    this.isSavingNote = true;
+    this.noteService.createNote(trimmedValue).subscribe({
+      next: (createdNote: QuickNoteItem) => {
+        this.quickNotes = [createdNote, ...this.quickNotes];
+        this.newQuickNoteText = '';
+        this.textBeforeVoice = '';
+        this.committedVoiceText = '';
+        this.isSavingNote = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Quick note save error:', err);
+        this.isSavingNote = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
-  removeQuickNote(noteIndex: number): void {
-    this.quickNotes = this.quickNotes.filter((_, currentIndex) => currentIndex !== noteIndex);
-    this.saveNotes();
+  removeQuickNote(noteId: number): void {
+    this.noteService.deleteNote(noteId).subscribe({
+      next: () => {
+        this.quickNotes = this.quickNotes.filter((note) => note.id !== noteId);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Quick note delete error:', err);
+      }
+    });
   }
 
   toggleVoiceNote(): void {
@@ -329,25 +366,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     };
 
     this.voiceRecognition = recognition;
-  }
-
-  private loadNotes(): string[] {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(this.notesStorageKey) || '[]');
-      return Array.isArray(parsed)
-        ? parsed.map((noteItem) => String(noteItem || '').slice(0, this.maxNoteLength)).filter(Boolean)
-        : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private saveNotes(): void {
-    try {
-      localStorage.setItem(this.notesStorageKey, JSON.stringify(this.quickNotes));
-    } catch {
-      // Ignore storage quota errors
-    }
   }
 
   /* ------------------------------------------------------------------------

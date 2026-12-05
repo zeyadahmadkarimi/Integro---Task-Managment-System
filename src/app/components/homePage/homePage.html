@@ -190,7 +190,7 @@
           >
             <i class="bi bi-mic" aria-hidden="true"></i>
           </button>
-          <button type="submit" class="btnNoteSave">Save</button>
+          <button type="submit" class="btnNoteSave" [disabled]="isSavingNote">Save</button>
         </form>
 
         <div class="quickNotesEmpty" id="quickNotesEmptyState" [hidden]="quickNotes.length > 0">
@@ -199,14 +199,14 @@
         </div>
 
         <ul class="quickNotesList" id="quickNotesList" *ngIf="quickNotes.length > 0">
-          <li class="quickNoteItem" *ngFor="let noteText of quickNotes; let noteIndex = index">
-            <div class="quickNoteTextBox">{{ noteText }}</div>
+          <li class="quickNoteItem" *ngFor="let note of quickNotes">
+            <div class="quickNoteTextBox">{{ note.content }}</div>
             <div class="quickNoteActionCell">
               <button
                 type="button"
                 class="btnNoteRemove"
                 aria-label="Remove note"
-                (click)="removeQuickNote(noteIndex)"
+                (click)="removeQuickNote(note.id)"
               >&#10005;</button>
             </div>
           </li>

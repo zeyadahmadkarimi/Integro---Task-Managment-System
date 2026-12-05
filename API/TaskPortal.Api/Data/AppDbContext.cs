@@ -10,4 +10,5 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
+    public DbSet<QuickNote> QuickNotes => Set<QuickNote>();
 }
