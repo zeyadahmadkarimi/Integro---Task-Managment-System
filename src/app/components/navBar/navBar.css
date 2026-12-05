@@ -142,3 +142,37 @@
     font-size: 13px;
   }
 }
+@media (max-width: 820px) {
+  .top-navbar {
+    padding-right: 10px;
+  }
+
+  .navbar-left {
+    gap: 8px;
+  }
+
+  .brand-box {
+    width: auto;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .navbar-right {
+    gap: 6px;
+  }
+
+  .logged-in-user {
+    display: none;
+  }
+
+  .sidebar-toggle-btn,
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
