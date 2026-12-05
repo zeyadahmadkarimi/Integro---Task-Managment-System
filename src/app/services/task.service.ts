@@ -43,8 +43,7 @@ export interface TaskQueryFilter {
   providedIn: 'root'
 })
 export class TaskService {
-  // Local test ke waqt dotnet run ka URL (http/https) yahan daalein; deploy ke baad live API URL set karein
-  private readonly apiBaseUrl = 'http://localhost:5276/api/tasks';
+  private readonly apiBaseUrl = 'https://integrotaskapi.onrender.com/api/tasks';
 
   constructor(private http: HttpClient) {}
 
