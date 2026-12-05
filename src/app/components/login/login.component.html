@@ -16,13 +16,17 @@
         </div>
 
         <div class="brand-header">
-          <img
-            src="/integro-login-logo.svg"
-            alt="Integro Logo"
-            width="92"
-            height="94"
-            class="brand-logo"
-          />
+          <div class="brand-logo-wrap" (contextmenu)="$event.preventDefault()">
+            <img
+              src="/integro-login-logo.svg"
+              alt="Integro Logo"
+              width="104"
+              height="106"
+              class="brand-logo"
+              draggable="false"
+            />
+            <span class="logo-guard-layer" aria-hidden="true"></span>
+          </div>
           <p class="brand-tagline">Integrated Task &amp; Productivity Management System</p>
 
           <p *ngIf="activeView === 'register' && registerStep > 1" class="user-email-label">
@@ -140,11 +144,8 @@
 
           <button type="submit" class="primary-btn">Log In</button>
 
-          <div class="bottom-links">
-            <span>Don't have an account?</span>
-            <button type="button" class="link-btn" (click)="switchView('register')">
-              Create Account
-            </button>
+          <div class="copyright-footer">
+            <span>© 2026 Integro System Ltd.</span>
           </div>
         </form>
 

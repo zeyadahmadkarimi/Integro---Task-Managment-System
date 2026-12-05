@@ -223,11 +223,35 @@
   margin-bottom: 22px;
 }
 
-.brand-logo {
-  width: 88px;
-  height: 90px;
-  display: block;
+.brand-logo-wrap {
+  position: relative;
+  width: 104px;
+  height: 106px;
   margin: 0 auto 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.brand-logo {
+  width: 104px;
+  height: 106px;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.logo-guard-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .brand-tagline {
@@ -462,6 +486,7 @@
   height: 40px;
   padding: 0;
   background-color: transparent;
+  background: transparent;
   border: none;
   border-radius: 6px;
   color: #1d4ed8;
@@ -471,16 +496,26 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.icon-refresh-btn:hover {
-  background-color: #eff6ff;
+.icon-refresh-btn:hover,
+.icon-refresh-btn:focus,
+.icon-refresh-btn:focus-visible,
+.icon-refresh-btn:active {
+  background-color: transparent;
+  background: transparent;
   color: #1e40af;
+  outline: none;
+  box-shadow: none;
 }
 
 .icon-refresh-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  background-color: transparent;
 }
 
 .inline-otp-block {
@@ -591,29 +626,43 @@
   gap: 6px;
 }
 
+.copyright-footer {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #64748b;
+  letter-spacing: 0.01em;
+}
+
 @media (max-width: 900px) {
   .login-wrapper {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
     background-color: #ffffff;
   }
 
   .auth-split-shell {
     flex-direction: column;
-    height: auto;
-    min-height: 100vh;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
   }
 
   .auth-left-panel {
-    flex: 1 0 auto;
+    flex: 1 1 auto;
     width: 100%;
-    min-height: 100vh;
-    height: auto;
-    overflow: visible;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    justify-content: center;
     border-right: none;
     box-shadow: none;
-    padding: 28px 22px 36px;
+    padding: 16px 20px;
   }
 
   .login-card {
@@ -622,37 +671,56 @@
   }
 
   .brand-header {
-    margin-bottom: 24px;
+    margin-bottom: 14px;
+  }
+
+  .brand-logo-wrap,
+  .brand-logo {
+    width: 88px;
+    height: 90px;
   }
 
   .brand-tagline {
-    margin-bottom: 34px;
-    font-size: 14.5px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
   }
 
   .welcome-heading {
-    font-size: 19.5px;
+    font-size: 18.5px;
   }
 
   .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    margin-bottom: 4px;
   }
 
   .form-group input,
   .form-group select {
-    height: 44px;
-    font-size: 14px;
+    height: 40px;
+    font-size: 13.5px;
   }
 
   .toggle-btn,
   .captcha-box,
   .icon-refresh-btn {
-    height: 44px;
+    height: 40px;
+  }
+
+  .between-row {
+    margin-bottom: 14px;
   }
 
   .primary-btn {
-    height: 44px;
-    font-size: 15px;
+    height: 42px;
+    font-size: 14.5px;
+  }
+
+  .copyright-footer {
+    margin-top: 12px;
+    font-size: 12px;
   }
 
   .auth-right-panel {
