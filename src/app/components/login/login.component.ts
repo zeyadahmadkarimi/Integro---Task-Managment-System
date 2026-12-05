@@ -47,7 +47,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   forgotCaptchaInput = '';
   forgotOtpSent = false;
   forgotOtpVerified = false;
-  generatedForgotOtp = '';
   forgotOtpInput = '';
   newPassword = '';
   confirmNewPassword = '';
@@ -59,7 +58,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   registerStep = 1;
   registerEmail = '';
   registerMobile = '';
-  generatedRegisterOtp = '';
   registerOtpInput = '';
   registerResendCooldown = 0;
   private registerTimerId: ReturnType<typeof setInterval> | null = null;
@@ -257,7 +255,6 @@ export class LoginComponent implements OnInit, OnDestroy {
       if (this.forgotOtpSent) {
         this.forgotOtpSent = false;
         this.forgotOtpInput = '';
-        this.generatedForgotOtp = '';
         this.clearResendTimer('forgot');
         this.generateForgotCaptcha();
         this.refreshView();
@@ -329,6 +326,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   // ==================== 2. FORGOT PASSWORD ====================
   sendForgotOtp(): void {
+    if (this.isSubmitting) return;
     if (this.forgotOtpSent && this.forgotResendCooldown > 0) return;
 
     this.clearNotices();
@@ -351,18 +349,33 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.generatedForgotOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    this.forgotOtpSent = true;
-    this.forgotOtpVerified = false;
-    this.forgotOtpInput = '';
-    this.startResendTimer('forgot', 60);
+    this.isSubmitting = true;
+    this.http
+      .post<{ message: string; email?: string }>(`${this.authApiBaseUrl}/send-otp`, {
+        identifier: target,
+        purpose: 'forgot'
+      })
+      .subscribe({
+        next: (res) => {
+          this.isSubmitting = false;
+          this.forgotOtpSent = true;
+          this.forgotOtpVerified = false;
+          this.forgotOtpInput = '';
+          this.startResendTimer('forgot', 60);
 
-    const maskedTarget = this.maskIdentifier(target);
-    this.showInfo(`OTP sent to ${maskedTarget} (Demo OTP: ${this.generatedForgotOtp}).`);
-    this.refreshView();
+          const maskedTarget = this.maskIdentifier(res?.email || target);
+          this.showInfo(`OTP sent to ${maskedTarget}. Please check your inbox or spam folder.`);
+          this.refreshView();
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.showError(err?.error?.message || 'Could not send OTP to your email.');
+        }
+      });
   }
 
   verifyForgotOtp(): void {
+    if (this.isSubmitting) return;
     this.clearNotices();
 
     if (!this.forgotOtpSent) {
@@ -375,17 +388,28 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (otpVal !== this.generatedForgotOtp) {
-      this.showError('Invalid OTP. Please enter the 6-digit code.');
-      return;
-    }
-
-    this.clearResendTimer('forgot');
-    this.forgotOtpVerified = true;
-    this.newPassword = '';
-    this.confirmNewPassword = '';
-    this.showResetPasswords = false;
-    this.refreshView();
+    this.isSubmitting = true;
+    this.http
+      .post(`${this.authApiBaseUrl}/verify-otp`, {
+        identifier: this.resetIdentifier.trim(),
+        purpose: 'forgot',
+        code: otpVal
+      })
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.clearResendTimer('forgot');
+          this.forgotOtpVerified = true;
+          this.newPassword = '';
+          this.confirmNewPassword = '';
+          this.showResetPasswords = false;
+          this.refreshView();
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.showError(err?.error?.message || 'Invalid or expired OTP.');
+        }
+      });
   }
 
   verifyForgotOtpAndReset(): void {
@@ -429,6 +453,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   // ==================== 3. CREATE ACCOUNT ====================
   submitRegisterContact(): void {
+    if (this.isSubmitting) return;
     this.clearNotices();
 
     const email = this.registerEmail.trim().toLowerCase();
@@ -450,25 +475,42 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.registerEmail = email;
     this.registerMobile = mobileDigits;
-    this.registerStep = 2;
-    this.issueRegisterOtp();
-    this.refreshView();
+    this.issueRegisterOtp(true);
   }
 
   resendRegisterOtp(): void {
-    if (this.registerResendCooldown > 0) return;
+    if (this.isSubmitting || this.registerResendCooldown > 0) return;
     this.clearNotices();
-    this.issueRegisterOtp();
+    this.issueRegisterOtp(false);
   }
 
-  private issueRegisterOtp(): void {
-    this.generatedRegisterOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    this.registerOtpInput = '';
-    this.startResendTimer('register', 60);
-    this.showInfo(`Verification code sent to ${this.registerEmail} (Demo OTP: ${this.generatedRegisterOtp}).`);
+  private issueRegisterOtp(moveToStep2: boolean): void {
+    this.isSubmitting = true;
+    this.http
+      .post(`${this.authApiBaseUrl}/send-otp`, {
+        identifier: this.registerEmail,
+        purpose: 'register'
+      })
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          if (moveToStep2) {
+            this.registerStep = 2;
+          }
+          this.registerOtpInput = '';
+          this.startResendTimer('register', 60);
+          this.showInfo(`Verification code sent to ${this.registerEmail}. Check your inbox or spam folder.`);
+          this.refreshView();
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.showError(err?.error?.message || 'Could not send verification code to email.');
+        }
+      });
   }
 
   verifyRegisterEmailOtp(): void {
+    if (this.isSubmitting) return;
     this.clearNotices();
 
     const otpVal = this.registerOtpInput.trim();
@@ -476,14 +518,25 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (otpVal !== this.generatedRegisterOtp) {
-      this.showError('Invalid verification code.');
-      return;
-    }
-
-    this.clearResendTimer('register');
-    this.registerStep = 3;
-    this.refreshView();
+    this.isSubmitting = true;
+    this.http
+      .post(`${this.authApiBaseUrl}/verify-otp`, {
+        identifier: this.registerEmail,
+        purpose: 'register',
+        code: otpVal
+      })
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.clearResendTimer('register');
+          this.registerStep = 3;
+          this.refreshView();
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.showError(err?.error?.message || 'Invalid or expired verification code.');
+        }
+      });
   }
 
   submitRegisterDetails(): void {
@@ -608,7 +661,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.registerStep = 1;
     this.registerEmail = '';
     this.registerMobile = '';
-    this.generatedRegisterOtp = '';
     this.registerOtpInput = '';
     this.country = 'India';
     this.dobMonth = '';
@@ -631,7 +683,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.forgotCaptchaInput = '';
     this.forgotOtpSent = false;
     this.forgotOtpVerified = false;
-    this.generatedForgotOtp = '';
     this.forgotOtpInput = '';
     this.newPassword = '';
     this.confirmNewPassword = '';

@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using TaskPortal.Api.Data;
+using TaskPortal.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<EmailOtpService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));

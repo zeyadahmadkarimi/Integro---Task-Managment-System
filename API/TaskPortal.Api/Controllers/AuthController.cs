@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskPortal.Api.Data;
 using TaskPortal.Api.Models;
+using TaskPortal.Api.Services;
 
 namespace TaskPortal.Api.Controllers;
 
@@ -11,11 +12,86 @@ namespace TaskPortal.Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly EmailOtpService _otpService;
     private readonly PasswordHasher<AppUser> _passwordHasher = new();
 
-    public AuthController(AppDbContext db)
+    public AuthController(AppDbContext db, EmailOtpService otpService)
     {
         _db = db;
+        _otpService = otpService;
+    }
+
+    [HttpPost("send-otp")]
+    public async Task<IActionResult> SendOtp([FromBody] SendOtpRequest request)
+    {
+        var identifier = (request.Identifier ?? string.Empty).Trim();
+        var purpose = (request.Purpose ?? "register").Trim().ToLowerInvariant();
+
+        if (string.IsNullOrWhiteSpace(identifier))
+            return BadRequest(new { message = "Email or mobile is required." });
+
+        string targetEmail;
+
+        if (purpose == "register")
+        {
+            if (!identifier.Contains('@'))
+                return BadRequest(new { message = "Please enter a valid email address." });
+
+            targetEmail = identifier.ToLowerInvariant();
+            var emailExists = await _db.Users.AnyAsync(u => u.Email == targetEmail);
+            if (emailExists)
+                return Conflict(new { message = "This email is already registered." });
+        }
+        else
+        {
+            var user = await FindUserByIdentifierAsync(identifier);
+            if (user == null)
+                return NotFound(new { message = "No matching account found for this email/mobile." });
+
+            targetEmail = user.Email;
+        }
+
+        try
+        {
+            await _otpService.SendOtpAsync(targetEmail, purpose);
+            return Ok(new { message = "OTP sent to your email address.", email = targetEmail });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = $"Failed to send OTP email: {ex.Message}" });
+        }
+    }
+
+    [HttpPost("verify-otp")]
+    public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest request)
+    {
+        var identifier = (request.Identifier ?? string.Empty).Trim();
+        var purpose = (request.Purpose ?? "register").Trim().ToLowerInvariant();
+        var code = (request.Code ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrWhiteSpace(code))
+            return BadRequest(new { message = "Identifier and OTP code are required." });
+
+        string targetEmail;
+
+        if (purpose == "register")
+        {
+            targetEmail = identifier.ToLowerInvariant();
+        }
+        else
+        {
+            var user = await FindUserByIdentifierAsync(identifier);
+            if (user == null)
+                return NotFound(new { message = "No matching account found for this email/mobile." });
+
+            targetEmail = user.Email;
+        }
+
+        var isValid = _otpService.VerifyOtp(targetEmail, purpose, code, consume: true);
+        if (!isValid)
+            return BadRequest(new { message = "Invalid or expired OTP. Please try again." });
+
+        return Ok(new { message = "OTP verified successfully." });
     }
 
     [HttpPost("register")]
@@ -71,18 +147,7 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrWhiteSpace(password))
             return BadRequest(new { message = "Username and password are required." });
 
-        AppUser? user;
-        if (identifier.Contains('@'))
-        {
-            var normalizedEmail = identifier.ToLowerInvariant();
-            user = await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
-        }
-        else
-        {
-            var digits = new string(identifier.Where(char.IsDigit).ToArray());
-            user = await _db.Users.FirstOrDefaultAsync(u => u.Mobile == digits);
-        }
-
+        var user = await FindUserByIdentifierAsync(identifier);
         if (user == null)
             return Unauthorized(new { message = "Invalid credentials. Please check email/mobile and password." });
 
@@ -109,18 +174,7 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrWhiteSpace(newPassword))
             return BadRequest(new { message = "Identifier and new password are required." });
 
-        AppUser? user;
-        if (identifier.Contains('@'))
-        {
-            var normalizedEmail = identifier.ToLowerInvariant();
-            user = await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
-        }
-        else
-        {
-            var digits = new string(identifier.Where(char.IsDigit).ToArray());
-            user = await _db.Users.FirstOrDefaultAsync(u => u.Mobile == digits);
-        }
-
+        var user = await FindUserByIdentifierAsync(identifier);
         if (user == null)
             return NotFound(new { message = "No matching account found for this email/mobile." });
 
@@ -129,7 +183,25 @@ public class AuthController : ControllerBase
 
         return Ok(new { message = "Password updated successfully." });
     }
+
+    private async Task<AppUser?> FindUserByIdentifierAsync(string identifier)
+    {
+        if (identifier.Contains('@'))
+        {
+            var normalizedEmail = identifier.ToLowerInvariant();
+            return await _db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
+        }
+
+        var digits = new string(identifier.Where(char.IsDigit).ToArray());
+        if (string.IsNullOrEmpty(digits))
+            return null;
+
+        return await _db.Users.FirstOrDefaultAsync(u => u.Mobile == digits);
+    }
 }
+
+public record SendOtpRequest(string Identifier, string Purpose);
+public record VerifyOtpRequest(string Identifier, string Purpose, string Code);
 
 public record RegisterUserRequest(
     string Email,
@@ -144,5 +216,4 @@ public record RegisterUserRequest(
 );
 
 public record LoginUserRequest(string Identifier, string Password);
-
 public record ResetPasswordRequest(string Identifier, string NewPassword);
