@@ -249,6 +249,25 @@
             />
           </div>
 
+          <div class="form-group">
+            <label for="confirmNewPassword">Confirm New Password *</label>
+            <input
+              id="confirmNewPassword"
+              name="confirmNewPassword"
+              [type]="showResetPasswords ? 'text' : 'password'"
+              [(ngModel)]="confirmNewPassword"
+              placeholder="Re-enter new password"
+              required
+            />
+          </div>
+
+          <div class="password-meta-row">
+            <label class="checkbox-row">
+              <input type="checkbox" name="showResetPasswords" [(ngModel)]="showResetPasswords" />
+              <span>Show password</span>
+            </label>
+          </div>
+
           <div class="classic-pwd-meta">
             <span class="classic-strength-text">
               Password strength:
@@ -271,25 +290,6 @@
               {{ rule.label }}
             </li>
           </ul>
-
-          <div class="form-group">
-            <label for="confirmNewPassword">Confirm New Password *</label>
-            <input
-              id="confirmNewPassword"
-              name="confirmNewPassword"
-              [type]="showResetPasswords ? 'text' : 'password'"
-              [(ngModel)]="confirmNewPassword"
-              placeholder="Re-enter new password"
-              required
-            />
-          </div>
-
-          <div class="password-meta-row">
-            <label class="checkbox-row">
-              <input type="checkbox" name="showResetPasswords" [(ngModel)]="showResetPasswords" />
-              <span>Show password</span>
-            </label>
-          </div>
 
           <button type="submit" class="primary-btn">Reset Password</button>
 
@@ -386,6 +386,7 @@
 
         <form
           *ngIf="activeView === 'register' && registerStep === 3"
+          class="compact-details-form"
           ngNativeValidate
           (ngSubmit)="submitRegisterDetails()"
           (input)="clearError()"
@@ -446,6 +447,7 @@
 
         <form
           *ngIf="activeView === 'register' && registerStep === 4"
+          class="compact-name-form"
           ngNativeValidate
           (ngSubmit)="submitRegisterName()"
           (input)="clearError()"
@@ -520,6 +522,25 @@
             />
           </div>
 
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              [type]="showRegisterPasswords ? 'text' : 'password'"
+              [(ngModel)]="confirmPassword"
+              placeholder="Re-enter password"
+              required
+            />
+          </div>
+
+          <div class="checkbox-block">
+            <label class="checkbox-row">
+              <input type="checkbox" name="showRegisterPasswords" [(ngModel)]="showRegisterPasswords" />
+              <span>Show password</span>
+            </label>
+          </div>
+
           <div class="classic-pwd-meta">
             <span class="classic-strength-text">
               Password strength:
@@ -542,25 +563,6 @@
               {{ rule.label }}
             </li>
           </ul>
-
-          <div class="form-group">
-            <label for="confirmPassword">Confirm Password *</label>
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              [type]="showRegisterPasswords ? 'text' : 'password'"
-              [(ngModel)]="confirmPassword"
-              placeholder="Re-enter password"
-              required
-            />
-          </div>
-
-          <div class="checkbox-block">
-            <label class="checkbox-row">
-              <input type="checkbox" name="showRegisterPasswords" [(ngModel)]="showRegisterPasswords" />
-              <span>Show password</span>
-            </label>
-          </div>
 
           <button type="submit" class="primary-btn">Create Account</button>
         </form>
