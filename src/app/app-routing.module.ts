@@ -8,17 +8,18 @@ import { CompletedTasksComponent } from './components/completedTasks/completedTa
 import { TaskReportsComponent } from './components/taskReports/taskReports';
 import { ProfileComponent } from './components/profilePage/profilePage';
 import { HelpCenter } from './components/helpCenter/helpCenter';
+import { AuthGuard } from './guards/auth.guard';
 
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
-  { path: 'homePage', component: HomeComponent },
-  { path: 'tasks', component: TasksComponent },
-  { path: 'pendingTasks', component: PendingTasksComponent },
-  { path: 'completedTasks', component: CompletedTasksComponent },
-  { path: 'taskReports', component: TaskReportsComponent },
-  { path: 'profilePage', component: ProfileComponent },
-  { path: 'helpCenter', component: HelpCenter },
+  { path: 'homePage', component: HomeComponent, canActivate: [AuthGuard] },
+  { path: 'tasks', component: TasksComponent, canActivate: [AuthGuard] },
+  { path: 'pendingTasks', component: PendingTasksComponent, canActivate: [AuthGuard] },
+  { path: 'completedTasks', component: CompletedTasksComponent, canActivate: [AuthGuard] },
+  { path: 'taskReports', component: TaskReportsComponent, canActivate: [AuthGuard] },
+  { path: 'profilePage', component: ProfileComponent, canActivate: [AuthGuard] },
+  { path: 'helpCenter', component: HelpCenter, canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'login' }
 ];
 

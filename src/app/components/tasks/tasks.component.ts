@@ -78,7 +78,7 @@ export class TasksComponent implements OnInit, OnDestroy {
           description: item.description || '',
           status: item.status,
           dueDate: item.dueDate || '',
-          createdAt: item.createdAt || Date.now()
+          createdAt: item.createdAt || 0
         }));
         this.cdr.detectChanges();
       },
@@ -144,7 +144,7 @@ export class TasksComponent implements OnInit, OnDestroy {
               description: updatedApi.description || '',
               status: updatedApi.status,
               dueDate: updatedApi.dueDate || '',
-              createdAt: updatedApi.createdAt || Date.now()
+              createdAt: updatedApi.createdAt || 0
             };
             this.tasks = this.tasks.map((t) => (t.id === editId ? updated : t));
             this.showPopup(
@@ -188,7 +188,7 @@ export class TasksComponent implements OnInit, OnDestroy {
             description: createdApi.description || '',
             status: createdApi.status,
             dueDate: createdApi.dueDate || '',
-            createdAt: createdApi.createdAt || Date.now()
+            createdAt: createdApi.createdAt || 0
           };
           this.tasks = [created, ...this.tasks];
           this.showPopup(
