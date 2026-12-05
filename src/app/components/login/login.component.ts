@@ -315,7 +315,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         next: (user) => {
           this.isSubmitting = false;
           this.saveSession(user);
-          this.router.navigate(['/home']);
+          this.router.navigate(['/homePage']);
         },
         error: (err) => {
           this.isSubmitting = false;
