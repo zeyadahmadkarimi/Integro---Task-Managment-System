@@ -19,8 +19,8 @@
           <img
             src="/integro-login-logo.svg"
             alt="Integro Logo"
-            width="96"
-            height="98"
+            width="92"
+            height="94"
             class="brand-logo"
           />
           <p class="brand-tagline">Integrated Task &amp; Productivity Management System</p>
@@ -94,8 +94,10 @@
                 type="button"
                 class="toggle-btn"
                 (click)="showLoginPassword = !showLoginPassword"
+                [attr.aria-label]="showLoginPassword ? 'Hide password' : 'Show password'"
+                [title]="showLoginPassword ? 'Hide password' : 'Show password'"
               >
-                {{ showLoginPassword ? 'Hide' : 'Show' }}
+                <i class="bi" [ngClass]="showLoginPassword ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -108,14 +110,20 @@
                 name="captchaInput"
                 type="text"
                 [(ngModel)]="captchaInput"
-                placeholder="Enter captcha"
+                placeholder="ENTER CAPTCHA"
                 maxlength="6"
                 class="captcha-input"
                 aria-label="Enter captcha"
                 required
               />
-              <button type="button" class="refresh-btn" (click)="generateCaptcha()">
-                Refresh
+              <button
+                type="button"
+                class="icon-refresh-btn"
+                (click)="generateCaptcha()"
+                aria-label="Refresh captcha"
+                title="Refresh captcha"
+              >
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -179,7 +187,7 @@
               />
               <button
                 type="button"
-                class="refresh-btn"
+                class="icon-refresh-btn"
                 [disabled]="forgotOtpSent"
                 (click)="generateForgotCaptcha()"
                 aria-label="Refresh captcha"
