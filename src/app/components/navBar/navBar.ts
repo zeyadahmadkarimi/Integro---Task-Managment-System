@@ -1,6 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 
+interface ActiveUserSession {
+  id?: number;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+}
+
 @Component({
   selector: 'app-navbar',
   standalone: false,
@@ -8,7 +15,9 @@ import { Router } from '@angular/router';
   styleUrls: ['./navBar.css']
 })
 export class NavbarComponent implements OnInit {
-  @Input() studentName = 'Zeyad Ahmad Karimi';
+  private readonly sessionStorageKey = 'integro_active_user';
+
+  @Input() username = '';
   @Output() toggleSidebarClick = new EventEmitter<void>();
 
   isDarkMode = false;
@@ -18,6 +27,31 @@ export class NavbarComponent implements OnInit {
   ngOnInit(): void {
     this.isDarkMode = localStorage.getItem('darkMode') === 'true';
     document.body.classList.toggle('dark-mode', this.isDarkMode);
+    this.loadLoggedInUserName();
+  }
+
+  private loadLoggedInUserName(): void {
+    const rawUser =
+      sessionStorage.getItem(this.sessionStorageKey) ||
+      localStorage.getItem(this.sessionStorageKey);
+
+    if (!rawUser) return;
+
+    try {
+      const user: ActiveUserSession = JSON.parse(rawUser);
+      const fullName = [user.firstName, user.lastName]
+        .map((part) => (part || '').trim())
+        .filter(Boolean)
+        .join(' ');
+
+      if (fullName) {
+        this.username = fullName;
+      } else if (user.email) {
+        this.username = user.email;
+      }
+    } catch {
+      // Keep existing username if JSON parsing fails
+    }
   }
 
   toggleDarkMode(): void {
@@ -31,8 +65,10 @@ export class NavbarComponent implements OnInit {
   }
 
   onLogout(): void {
+    localStorage.removeItem(this.sessionStorageKey);
+    sessionStorage.removeItem(this.sessionStorageKey);
     localStorage.removeItem('loggedInUser');
     localStorage.removeItem('studentName');
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
 }
