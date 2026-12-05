@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
-   1. Types & Interfaces
+1. Types & Interfaces
    ========================================================================== */
 type SortOption = 'taskTitle' | 'dueDate';
 
@@ -21,7 +22,7 @@ interface PendingTaskItem {
 }
 
 /* ==========================================================================
-   2. Component Definition
+2. Component Definition
    ========================================================================== */
 @Component({
   selector: 'app-pending-tasks',
@@ -39,27 +40,41 @@ export class PendingTasksComponent implements OnInit {
   errorMessage = '';
   pendingTasks: PendingTaskItem[] = [];
 
+  constructor(
+    private taskService: TaskService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
   ngOnInit(): void {
     this.fetchPendingTasks();
   }
 
   /* ------------------------------------------------------------------------
-     2.2 DB Fetch & Feed Methods (Connect your HTTP / DB service here later)
+     2.2 API Fetch & Feed Methods
      ------------------------------------------------------------------------ */
   fetchPendingTasks(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    // TODO: Replace with actual backend/DB service call, e.g.:
-    // this.taskService.getPendingTasks().subscribe({
-    //   next: (tasks) => this.loadPendingTasksFromDb(tasks),
-    //   error: () => {
-    //     this.errorMessage = 'Failed to load pending tasks from database.';
-    //     this.isLoading = false;
-    //   }
-    // });
-
-    this.loadPendingTasksFromDb([]);
+    this.taskService.getTasks().subscribe({
+      next: (items: ApiTaskItem[]) => {
+        const mapped: DbPendingTask[] = (items || [])
+          .filter((item) => item.status === 'Pending')
+          .map((item) => ({
+            taskId: item.id,
+            taskTitle: item.title,
+            taskDescription: item.description || '',
+            dueDate: item.dueDate || ''
+          }));
+        this.loadPendingTasksFromDb(mapped);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to load pending tasks from API.';
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   loadPendingTasksFromDb(dbTasks: DbPendingTask[]): void {
@@ -148,22 +163,56 @@ export class PendingTasksComponent implements OnInit {
     const visibleTaskIds = new Set(
       this.visiblePendingTasks.map((pendingTask) => pendingTask.taskId)
     );
+    const idsToComplete = this.pendingTasks
+      .filter((pendingTask) => visibleTaskIds.has(pendingTask.taskId) && pendingTask.isSelected)
+      .map((pendingTask) => pendingTask.taskId);
 
-    // TODO: Sync completed task IDs with DB/API before updating local list
-    this.pendingTasks = this.pendingTasks.filter(
-      (pendingTask) => !(visibleTaskIds.has(pendingTask.taskId) && pendingTask.isSelected)
-    );
+    if (idsToComplete.length === 0) {
+      return;
+    }
+
+    this.taskService.bulkUpdateStatus(idsToComplete, 'Completed').subscribe({
+      next: () => {
+        const completedSet = new Set(idsToComplete);
+        this.pendingTasks = this.pendingTasks.filter(
+          (pendingTask) => !completedSet.has(pendingTask.taskId)
+        );
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Complete selected tasks error:', err);
+        this.errorMessage = 'Failed to mark selected tasks as completed.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   deleteSelectedTasks(): void {
     const visibleTaskIds = new Set(
       this.visiblePendingTasks.map((pendingTask) => pendingTask.taskId)
     );
+    const idsToDelete = this.pendingTasks
+      .filter((pendingTask) => visibleTaskIds.has(pendingTask.taskId) && pendingTask.isSelected)
+      .map((pendingTask) => pendingTask.taskId);
 
-    // TODO: Sync deleted task IDs with DB/API before updating local list
-    this.pendingTasks = this.pendingTasks.filter(
-      (pendingTask) => !(visibleTaskIds.has(pendingTask.taskId) && pendingTask.isSelected)
-    );
+    if (idsToDelete.length === 0) {
+      return;
+    }
+
+    this.taskService.bulkDeleteTasks(idsToDelete).subscribe({
+      next: () => {
+        const deletedSet = new Set(idsToDelete);
+        this.pendingTasks = this.pendingTasks.filter(
+          (pendingTask) => !deletedSet.has(pendingTask.taskId)
+        );
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Delete selected tasks error:', err);
+        this.errorMessage = 'Failed to delete selected tasks.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   formatDueDate(dateValue: string): string {

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   OnDestroy,
@@ -6,9 +7,10 @@ import {
   ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
-   1. Types & Interfaces
+1. Types & Interfaces
    ========================================================================== */
 export type HomeTaskStatus = 'Pending' | 'Working' | 'Completed';
 
@@ -21,7 +23,7 @@ export interface HomeTaskItem {
 }
 
 /* ==========================================================================
-   2. Component Definition
+2. Component Definition
    ========================================================================== */
 @Component({
   selector: 'app-home',
@@ -42,6 +44,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   tasks: HomeTaskItem[] = [];
   selectedTodayIds = new Set<number>();
+  isLoadingTasks = false;
 
   quickNotes: string[] = [];
   newQuickNoteText = '';
@@ -54,13 +57,17 @@ export class HomeComponent implements OnInit, OnDestroy {
   @ViewChild('todaysTbody') todayTableBodyRef?: ElementRef<HTMLElement>;
   @ViewChild('quickNoteInput') noteInputRef?: ElementRef<HTMLInputElement>;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private taskService: TaskService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   /* ------------------------------------------------------------------------
      2.2 Lifecycle Hooks
      ------------------------------------------------------------------------ */
   ngOnInit(): void {
-    this.loadTasks([]);
+    this.fetchTasks();
     this.quickNotes = this.loadNotes();
     this.setupVoiceTyping();
   }
@@ -72,8 +79,35 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   /* ------------------------------------------------------------------------
-     2.3 Data Loading & Summary Metrics
+     2.3 API Data Loading & Summary Metrics
      ------------------------------------------------------------------------ */
+  fetchTasks(): void {
+    this.isLoadingTasks = true;
+
+    this.taskService.getTasks().subscribe({
+      next: (items: ApiTaskItem[]) => {
+        console.log('API items received:', items);
+        const mapped: HomeTaskItem[] = (items || []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          assignedDate: item.assignedDate || '',
+          dueDate: item.dueDate || '',
+          status: item.status
+        }));
+        this.loadTasks(mapped);
+        console.log('Home tasks loaded:', this.tasks.length);
+        this.isLoadingTasks = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Home tasks API error:', err);
+        this.loadTasks([]);
+        this.isLoadingTasks = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   loadTasks(rawTasks: HomeTaskItem[]): void {
     this.tasks = (rawTasks || []).map((taskItem, itemIndex) => ({
       ...taskItem,
@@ -134,24 +168,33 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   applyBulkStatus(nextStatus: 'Working' | 'Completed'): void {
-    if (this.selectedTodayIds.size === 0) {
+    const ids = Array.from(this.selectedTodayIds);
+    if (ids.length === 0) {
       return;
     }
 
-    this.keepTodayScroll(() => {
-      this.tasks = this.tasks.map((taskItem) =>
-        this.selectedTodayIds.has(taskItem.id) ? { ...taskItem, status: nextStatus } : taskItem
-      );
+    this.taskService.bulkUpdateStatus(ids, nextStatus).subscribe({
+      next: () => {
+        this.keepTodayScroll(() => {
+          this.tasks = this.tasks.map((taskItem) =>
+            this.selectedTodayIds.has(taskItem.id) ? { ...taskItem, status: nextStatus } : taskItem
+          );
 
-      if (nextStatus === 'Completed') {
-        const remainingIds = new Set(this.todaysActiveTasks.map((taskItem) => taskItem.id));
-        this.selectedTodayIds.forEach((id) => {
-          if (!remainingIds.has(id)) {
-            this.selectedTodayIds.delete(id);
+          if (nextStatus === 'Completed') {
+            const remainingIds = new Set(this.todaysActiveTasks.map((taskItem) => taskItem.id));
+            this.selectedTodayIds.forEach((id) => {
+              if (!remainingIds.has(id)) {
+                this.selectedTodayIds.delete(id);
+              }
+            });
+          } else {
+            this.selectedTodayIds.clear();
           }
         });
-      } else {
-        this.selectedTodayIds.clear();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Bulk status update error:', err);
       }
     });
   }

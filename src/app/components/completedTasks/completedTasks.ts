@@ -1,7 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
-   1. Types & Interfaces
+1. Types & Interfaces
    ========================================================================== */
 type SortOption = 'recent' | 'oldest' | 'title';
 
@@ -29,7 +30,7 @@ interface CompletedPopupInfo {
 }
 
 /* ==========================================================================
-   2. Component Definition
+2. Component Definition
    ========================================================================== */
 @Component({
   selector: 'app-completed-tasks',
@@ -56,6 +57,11 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
 
   todayDdMmYyyy = this.toDdMmYyyy(new Date());
 
+  constructor(
+    private taskService: TaskService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
   ngOnInit(): void {
     this.fetchCompletedTasks();
   }
@@ -65,22 +71,30 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
   }
 
   /* ------------------------------------------------------------------------
-     2.2 DB Fetch & Feed Methods (Connect your HTTP / DB service here later)
+     2.2 API Fetch & Feed Methods
      ------------------------------------------------------------------------ */
   fetchCompletedTasks(): void {
     this.isLoading = true;
     this.errorMessage = '';
 
-    // TODO: Replace with actual backend/DB service call, e.g.:
-    // this.taskService.getCompletedTasks().subscribe({
-    //   next: (tasks) => this.loadCompletedTasksFromDb(tasks),
-    //   error: () => {
-    //     this.errorMessage = 'Failed to load completed tasks from database.';
-    //     this.isLoading = false;
-    //   }
-    // });
-
-    this.loadCompletedTasksFromDb([]);
+    this.taskService.getCompletedTasks(this.searchText, this.sortBy).subscribe({
+      next: (items: ApiTaskItem[]) => {
+        const mapped: DbCompletedTask[] = (items || []).map((item) => ({
+          taskId: item.id,
+          taskTitle: item.title,
+          taskDescription: item.description || '',
+          completedDate: item.completedDate || item.dueDate || '',
+          completedAt: item.createdAt
+        }));
+        this.loadCompletedTasksFromDb(mapped);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to load completed tasks from API.';
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   loadCompletedTasksFromDb(dbTasks: DbCompletedTask[]): void {
@@ -172,22 +186,36 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
      2.5 Delete Actions, Popup & Formatting Helpers
      ------------------------------------------------------------------------ */
   deleteSelected(): void {
-    const count = this.selectedTaskIds.length;
+    const ids = [...this.selectedTaskIds];
+    const count = ids.length;
     if (count === 0) {
       return;
     }
 
-    // TODO: Sync deleted completed task IDs with DB/API before updating local list
-    this.completedTasks = this.completedTasks.filter(
-      (task) => !this.selectedTaskIds.includes(task.taskId)
-    );
-    this.selectedTaskIds = [];
-    this.showPopup(
-      'Selected Tasks Deleted',
-      `${count} task(s)`,
-      this.todayDdMmYyyy,
-      'Selected items removed from completed list.'
-    );
+    this.taskService.bulkDeleteTasks(ids).subscribe({
+      next: () => {
+        this.completedTasks = this.completedTasks.filter(
+          (task) => !ids.includes(task.taskId)
+        );
+        this.selectedTaskIds = [];
+        this.showPopup(
+          'Selected Tasks Deleted',
+          `${count} task(s)`,
+          this.todayDdMmYyyy,
+          'Selected items removed from completed list.'
+        );
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.showPopup(
+          'Delete Failed',
+          `${count} task(s)`,
+          this.todayDdMmYyyy,
+          'Could not delete tasks from server.'
+        );
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   formatDdMmYyyy(value: string): string {
@@ -233,6 +261,7 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
     this.popupTimerId = setTimeout(() => {
       this.popupData = null;
       this.popupTimerId = null;
+      this.cdr.detectChanges();
     }, 5000);
   }
 

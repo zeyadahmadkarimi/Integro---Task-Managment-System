@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
-   1. Types & Interfaces
+1. Types & Interfaces
    ========================================================================== */
 export type ReportTaskStatus = 'Pending' | 'Working' | 'Completed';
 
@@ -13,7 +14,7 @@ interface ReportTaskRow {
 }
 
 /* ==========================================================================
-   2. Component Definition
+2. Component Definition
    ========================================================================== */
 @Component({
   selector: 'app-task-reports',
@@ -21,7 +22,7 @@ interface ReportTaskRow {
   templateUrl: './taskReports.html',
   styleUrls: ['./taskReports.css']
 })
-export class TaskReportsComponent {
+export class TaskReportsComponent implements OnInit {
   /* ------------------------------------------------------------------------
      2.1 Filter Bounds, State & Report List
      ------------------------------------------------------------------------ */
@@ -32,9 +33,42 @@ export class TaskReportsComponent {
   endDateIso = '';
   selectedStatus: 'all' | ReportTaskStatus = 'all';
 
+  isLoadingReports = false;
   reportTasks: ReportTaskRow[] = [];
 
   todayDdMmYyyy = this.formatDdMmYyyy(this.toIsoDate(new Date()));
+
+  constructor(
+    private taskService: TaskService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.fetchReportTasks();
+  }
+
+  fetchReportTasks(): void {
+    this.isLoadingReports = true;
+
+    this.taskService.getTasks().subscribe({
+      next: (items: ApiTaskItem[]) => {
+        this.reportTasks = (items || []).map((item) => ({
+          taskId: item.id,
+          taskTitle: item.title,
+          dueDate: item.dueDate || '',
+          status: item.status
+        }));
+        this.isLoadingReports = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Task reports API error:', err);
+        this.reportTasks = [];
+        this.isLoadingReports = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
   /* ------------------------------------------------------------------------
      2.2 Computed Getters (Date Range Check, Filtered Rows & Summary Metrics)

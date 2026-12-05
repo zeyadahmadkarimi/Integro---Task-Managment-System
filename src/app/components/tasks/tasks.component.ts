@@ -1,5 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 type TaskStatus = 'Pending' | 'Working' | 'Completed';
 
@@ -35,6 +36,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   sortBy: 'newest' | 'dueDate' | 'title' = 'newest';
   searchText = '';
+  isSaving = false;
   popupData: TaskPopupInfo | null = null;
   private popupTimerId: ReturnType<typeof setTimeout> | null = null;
 
@@ -45,39 +47,46 @@ export class TasksComponent implements OnInit, OnDestroy {
     day: 'numeric'
   });
 
-  tasks: TaskItem[] = [
-    {
-      id: 1,
-      title: 'DBMS SQL Joins Lab Worksheet',
-      description: 'Practice inner, left, and right join queries',
-      status: 'Pending',
-      dueDate: '2026-12-01',
-      createdAt: 1700000001
-    },
-    {
-      id: 2,
-      title: 'Operating System Deadlock Notes',
-      description: 'Revise banker algorithm and resource allocation graph',
-      status: 'Working',
-      dueDate: '2026-12-03',
-      createdAt: 1700000002
-    }
-  ];
+  tasks: TaskItem[] = [];
 
-  private nextId = 3;
-
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private taskService: TaskService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       if (typeof params['q'] === 'string') {
         this.searchText = params['q'];
+        this.cdr.detectChanges();
       }
     });
+    this.loadTasksFromApi();
   }
 
   ngOnDestroy(): void {
     this.clearPopupTimer();
+  }
+
+  loadTasksFromApi(): void {
+    this.taskService.getTasks().subscribe({
+      next: (items: ApiTaskItem[]) => {
+        this.tasks = (items || []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description || '',
+          status: item.status,
+          dueDate: item.dueDate || '',
+          createdAt: item.createdAt || Date.now()
+        }));
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.tasks = [];
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   get workingTasks(): TaskItem[] {
@@ -105,41 +114,106 @@ export class TasksComponent implements OnInit, OnDestroy {
   saveTask(): void {
     const title = this.taskTitle.trim();
     if (!title) {
-      this.showPopup('Missing Title', 'Not provided', this.taskStatus, this.taskDueDate, 'Enter a task title.');
+      this.showPopup(
+        'Missing Title',
+        'Not provided',
+        this.taskStatus,
+        this.taskDueDate,
+        'Enter a task title.'
+      );
       return;
     }
 
     const description = this.taskDescription.trim();
+    this.isSaving = true;
 
     if (this.editingTaskId !== null) {
-      const existing = this.tasks.find((t) => t.id === this.editingTaskId);
-      const updated: TaskItem = {
-        id: this.editingTaskId,
-        title,
-        description,
-        status: this.taskStatus,
-        dueDate: this.taskDueDate,
-        createdAt: existing ? existing.createdAt : Date.now()
-      };
-
-      this.tasks = this.tasks.map((t) => (t.id === this.editingTaskId ? updated : t));
-      this.showPopup('Task Updated', updated.title, updated.status, updated.dueDate, updated.description);
-      this.resetForm();
+      const editId = this.editingTaskId;
+      this.taskService
+        .updateTask(editId, {
+          title,
+          description,
+          status: this.taskStatus,
+          dueDate: this.taskDueDate
+        })
+        .subscribe({
+          next: (updatedApi: ApiTaskItem) => {
+            const updated: TaskItem = {
+              id: updatedApi.id,
+              title: updatedApi.title,
+              description: updatedApi.description || '',
+              status: updatedApi.status,
+              dueDate: updatedApi.dueDate || '',
+              createdAt: updatedApi.createdAt || Date.now()
+            };
+            this.tasks = this.tasks.map((t) => (t.id === editId ? updated : t));
+            this.showPopup(
+              'Task Updated',
+              updated.title,
+              updated.status,
+              updated.dueDate,
+              updated.description
+            );
+            this.resetForm();
+            this.isSaving = false;
+            this.cdr.detectChanges();
+          },
+          error: () => {
+            this.isSaving = false;
+            this.showPopup(
+              'Update Failed',
+              title,
+              this.taskStatus,
+              this.taskDueDate,
+              'Could not update task on server.'
+            );
+            this.cdr.detectChanges();
+          }
+        });
       return;
     }
 
-    const created: TaskItem = {
-      id: this.nextId++,
-      title,
-      description,
-      status: this.taskStatus,
-      dueDate: this.taskDueDate,
-      createdAt: Date.now()
-    };
-
-    this.tasks = [created, ...this.tasks];
-    this.showPopup('Task Added', created.title, created.status, created.dueDate, created.description);
-    this.resetForm();
+    this.taskService
+      .createTask({
+        title,
+        description,
+        status: this.taskStatus,
+        dueDate: this.taskDueDate
+      })
+      .subscribe({
+        next: (createdApi: ApiTaskItem) => {
+          const created: TaskItem = {
+            id: createdApi.id,
+            title: createdApi.title,
+            description: createdApi.description || '',
+            status: createdApi.status,
+            dueDate: createdApi.dueDate || '',
+            createdAt: createdApi.createdAt || Date.now()
+          };
+          this.tasks = [created, ...this.tasks];
+          this.showPopup(
+            'Task Added',
+            created.title,
+            created.status,
+            created.dueDate,
+            created.description
+          );
+          this.resetForm();
+          this.isSaving = false;
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.isSaving = false;
+          this.showPopup(
+            'Save Failed',
+            title,
+            this.taskStatus,
+            this.taskDueDate,
+            'Could not save task on server.'
+          );
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   startEdit(task: TaskItem): void {
@@ -158,41 +232,51 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   quickStatusChange(taskId: number, event: Event): void {
     const nextStatus = (event.target as HTMLSelectElement).value as TaskStatus;
-    let changedTask: TaskItem | undefined;
 
-    this.tasks = this.tasks.map((t) => {
-      if (t.id === taskId) {
-        changedTask = { ...t, status: nextStatus };
-        return changedTask;
+    this.taskService.updateSingleStatus(taskId, nextStatus).subscribe({
+      next: (updatedApi: ApiTaskItem) => {
+        this.tasks = this.tasks.map((t) =>
+          t.id === taskId ? { ...t, status: updatedApi.status } : t
+        );
+        this.showPopup(
+          'Task Updated',
+          updatedApi.title,
+          updatedApi.status,
+          updatedApi.dueDate || '',
+          updatedApi.description || ''
+        );
+        this.cdr.detectChanges();
       }
-      return t;
     });
-
-    if (changedTask) {
-      this.showPopup(
-        'Task Updated',
-        changedTask.title,
-        changedTask.status,
-        changedTask.dueDate,
-        changedTask.description
-      );
-    }
   }
 
   deleteTask(taskId: number): void {
     const target = this.tasks.find((t) => t.id === taskId);
-    this.tasks = this.tasks.filter((t) => t.id !== taskId);
-    if (this.editingTaskId === taskId) {
-      this.resetForm();
-    }
-    if (target) {
-      this.showPopup('Task Deleted', target.title, target.status, target.dueDate, target.description);
-    }
+
+    this.taskService.deleteTask(taskId).subscribe({
+      next: () => {
+        this.tasks = this.tasks.filter((t) => t.id !== taskId);
+        if (this.editingTaskId === taskId) {
+          this.resetForm();
+        }
+        if (target) {
+          this.showPopup(
+            'Task Deleted',
+            target.title,
+            target.status,
+            target.dueDate,
+            target.description
+          );
+        }
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   closePopup(): void {
     this.clearPopupTimer();
     this.popupData = null;
+    this.cdr.detectChanges();
   }
 
   private showPopup(
@@ -207,6 +291,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.popupTimerId = setTimeout(() => {
       this.popupData = null;
       this.popupTimerId = null;
+      this.cdr.detectChanges();
     }, 5000);
   }
 

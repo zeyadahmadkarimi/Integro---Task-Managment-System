@@ -1,0 +1,45 @@
+using System.Text.Json.Serialization;
+
+namespace TaskPortal.Api.Models;
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum TaskStatusType
+{
+    Pending,
+    Working,
+    Completed
+}
+
+public class TaskItem
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string AssignedDate { get; set; } = string.Empty; // "YYYY-MM-DD"
+    public string DueDate { get; set; } = string.Empty;      // "YYYY-MM-DD" or "DD-MM-YYYY"
+    public TaskStatusType Status { get; set; } = TaskStatusType.Pending;
+    public long CreatedAt { get; set; }
+    public string CompletedDate { get; set; } = string.Empty;
+}
+
+public record CreateTaskRequest(
+    string Title,
+    string? Description,
+    string? AssignedDate,
+    string? DueDate,
+    string? Status
+);
+
+public record UpdateTaskRequest(
+    string Title,
+    string? Description,
+    string? AssignedDate,
+    string? DueDate,
+    string? Status
+);
+
+public record UpdateSingleStatusRequest(string Status);
+
+public record BulkStatusRequest(List<int> TaskIds, string Status);
+
+public record BulkDeleteRequest(List<int> TaskIds);
