@@ -62,30 +62,31 @@
         <h2 class="sectionTitle">Personal Information</h2>
 
         <form (ngSubmit)="savePersonalInfo()" novalidate>
-          <div class="grid3Col">
-            <div class="formField">
+          <div class="mobilePersonalForm">
+            <!-- Row 1: First Name & Middle Name -->
+            <div class="formField firstNameField">
               <label for="firstName">First Name</label>
               <input id="firstName" name="firstName" type="text" [(ngModel)]="firstName" required />
             </div>
 
-            <div class="formField">
+            <div class="formField middleNameField">
               <label for="middleName">Middle Name</label>
               <input id="middleName" name="middleName" type="text" [(ngModel)]="middleName" />
             </div>
 
-            <div class="formField">
+            <!-- Row 2: Last Name & Country/Region -->
+            <div class="formField lastNameField">
               <label for="lastName">Last Name</label>
               <input id="lastName" name="lastName" type="text" [(ngModel)]="lastName" required />
             </div>
-          </div>
 
-          <div class="grid2Col">
-            <div class="formField">
+            <div class="formField countryField">
               <label for="country">Country/Region</label>
               <input id="country" name="country" type="text" [(ngModel)]="country" required />
             </div>
 
-            <div class="formField">
+            <!-- Row 3: Email Address -->
+            <div class="formField emailField">
               <label for="emailAddress">Email Address</label>
               <input
                 id="emailAddress"
@@ -95,58 +96,62 @@
                 readonly
               />
             </div>
-          </div>
 
-          <div class="grid3Col">
-            <div class="formField">
-              <label for="dobMonth">Date of Birth</label>
-              <select id="dobMonth" name="dobMonth" [(ngModel)]="dobMonth" required>
-                <option value="">Select month</option>
-                <option *ngFor="let monthItem of months" [value]="monthItem.value">
-                  {{ monthItem.label }}
-                </option>
-              </select>
+            <!-- Row 4: Date of Birth (DD | Month | YYYY in one row) -->
+            <div class="formField dobGroupField">
+              <span class="dobGroupLabel">Date of Birth</span>
+              <div class="dobInlineRow">
+                <input
+                  id="dobDay"
+                  name="dobDay"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  [(ngModel)]="dobDay"
+                  placeholder="DD"
+                  aria-label="Day (DD)"
+                  required
+                />
+
+                <select
+                  id="dobMonth"
+                  name="dobMonth"
+                  [(ngModel)]="dobMonth"
+                  aria-label="Month"
+                  required
+                >
+                  <option value="">Month</option>
+                  <option *ngFor="let monthItem of months" [value]="monthItem.value">
+                    {{ monthItem.label }}
+                  </option>
+                </select>
+
+                <input
+                  id="dobYear"
+                  name="dobYear"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="4"
+                  [(ngModel)]="dobYear"
+                  placeholder="YYYY"
+                  aria-label="Year (YYYY)"
+                  required
+                />
+              </div>
             </div>
 
-            <div class="formField">
-              <label for="dobDay">Day</label>
+            <!-- Row 5: About / Bio -->
+            <div class="formField bioField">
+              <label for="bio">About / Bio</label>
               <input
-                id="dobDay"
-                name="dobDay"
+                id="bio"
+                name="bio"
                 type="text"
-                inputmode="numeric"
-                maxlength="2"
-                [(ngModel)]="dobDay"
-                placeholder="DD"
-                required
+                maxlength="120"
+                [(ngModel)]="bio"
+                placeholder="Short bio or role note"
               />
             </div>
-
-            <div class="formField">
-              <label for="dobYear">Year</label>
-              <input
-                id="dobYear"
-                name="dobYear"
-                type="text"
-                inputmode="numeric"
-                maxlength="4"
-                [(ngModel)]="dobYear"
-                placeholder="YYYY"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="formField">
-            <label for="bio">About / Bio</label>
-            <input
-              id="bio"
-              name="bio"
-              type="text"
-              maxlength="120"
-              [(ngModel)]="bio"
-              placeholder="Short bio or role note"
-            />
           </div>
 
           <div class="buttonGroup">

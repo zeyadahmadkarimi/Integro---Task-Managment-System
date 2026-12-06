@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. Profile Page Layout Hierarchy
+1. Profile Page Layout Hierarchy
    ========================================================================== */
 .profilePage {
   width: 100%;
@@ -193,6 +193,39 @@
   border-bottom: 2px solid #d97706;
 }
 
+.profilePage .profileCard .mobilePersonalForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profilePage .profileCard .mobilePersonalForm .emailField,
+.profilePage .profileCard .mobilePersonalForm .bioField {
+  grid-column: 1 / -1;
+}
+
+.profilePage .profileCard .mobilePersonalForm .countryField {
+  grid-column: span 2;
+}
+
+.profilePage .profileCard .mobilePersonalForm .dobGroupField {
+  grid-column: 1 / -1;
+}
+
+.profilePage .profileCard .mobilePersonalForm .dobGroupLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 5px;
+}
+
+.profilePage .profileCard .mobilePersonalForm .dobInlineRow {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 92px;
+  gap: 8px;
+}
+
 .profilePage .profileCard .grid3Col {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -207,6 +240,7 @@
 
 .profilePage .profileCard .formField {
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 .profilePage .profileCard .formField label {
@@ -425,7 +459,7 @@
 }
 
 /* ==========================================================================
-   2. Responsive Rules
+2. Responsive Rules
    ========================================================================== */
 @media (max-width: 1024px) {
   .profilePage .profileContainer .summaryGrid {
@@ -439,20 +473,79 @@
   }
 }
 
-@media (max-width: 600px) {
-  .profilePage {
-    padding-left: 14px;
-    padding-right: 14px;
+@media (max-width: 768px) {
+  .profilePage .profileContainer .summaryGrid .preferencesCard {
+    display: none;
   }
 
-  .profilePage .profileCard .grid3Col,
+  .profilePage .profileCard {
+    padding: 12px 14px;
+  }
+
+  /* Row 1: First Name | Middle Name
+     Row 2: Last Name  | Country/Region
+     Row 3: Email Address (full width)
+     Row 4: Date of Birth -> DD | Month | YYYY (one row)
+     Row 5: About / Bio (full width) */
+  .profilePage .profileCard .mobilePersonalForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .firstNameField {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .middleNameField {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .lastNameField {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .countryField {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .emailField {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .dobGroupField {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .dobInlineRow {
+    grid-template-columns: 68px minmax(0, 1fr) 84px;
+    gap: 8px;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .bioField {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+
+  .profilePage .profileCard .passwordRules {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
   .profilePage .profileCard .grid2Col {
     grid-template-columns: 1fr;
   }
 }
 
 /* ==========================================================================
-   3. Dark Mode (Light-Black & Grey)
+3. Dark Mode (Light-Black & Grey)
    ========================================================================== */
 :host-context(body.dark-mode) .profilePage {
   color: #e5e7eb;
@@ -468,6 +561,7 @@
 :host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .activityCard .activityList .activityRow .activityValue,
 :host-context(body.dark-mode) .profilePage .profileCard .cardSubtitle,
 :host-context(body.dark-mode) .profilePage .profileCard .sectionTitle,
+:host-context(body.dark-mode) .profilePage .profileCard .mobilePersonalForm .dobGroupLabel,
 :host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalHeader .modalTitle {
   color: #f3f4f6;
 }
