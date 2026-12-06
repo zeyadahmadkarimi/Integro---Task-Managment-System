@@ -21,6 +21,26 @@ public class AuthController : ControllerBase
         _otpService = otpService;
     }
 
+    [HttpPost("check-contact")]
+    public async Task<IActionResult> CheckRegisterContact([FromBody] CheckContactRequest request)
+    {
+        var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+        var mobile = new string((request.Mobile ?? string.Empty).Where(char.IsDigit).ToArray());
+
+        if (string.IsNullOrWhiteSpace(email) || mobile.Length != 10)
+            return BadRequest(new { message = "Please enter a valid email and 10-digit mobile number." });
+
+        var emailExists = await _db.Users.AnyAsync(u => u.Email == email);
+        if (emailExists)
+            return Conflict(new { message = "This email is already registered." });
+
+        var mobileExists = await _db.Users.AnyAsync(u => u.Mobile == mobile);
+        if (mobileExists)
+            return Conflict(new { message = "This mobile number is already registered." });
+
+        return Ok(new { available = true });
+    }
+
     [HttpPost("send-otp")]
     public async Task<IActionResult> SendOtp([FromBody] SendOtpRequest request)
     {
@@ -317,6 +337,7 @@ public class AuthController : ControllerBase
     }
 }
 
+public record CheckContactRequest(string Email, string Mobile);
 public record SendOtpRequest(string Identifier, string Purpose);
 public record VerifyOtpRequest(string Identifier, string Purpose, string Code);
 
