@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnInit } from '@angular/core';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
@@ -36,17 +36,30 @@ export class PendingTasksComponent implements OnInit {
      ------------------------------------------------------------------------ */
   sortBy: SortOption = 'taskTitle';
   searchQuery = '';
+  showSortMenu = false;
   isLoading = false;
   errorMessage = '';
   pendingTasks: PendingTaskItem[] = [];
 
   constructor(
     private taskService: TaskService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private elementRef: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
     this.fetchPendingTasks();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.showSortMenu) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target && !this.elementRef.nativeElement.contains(target)) {
+      this.showSortMenu = false;
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -129,7 +142,29 @@ export class PendingTasksComponent implements OnInit {
      2.4 Toolbar & Selection Handlers
      ------------------------------------------------------------------------ */
   onSortChange(selectElement: HTMLSelectElement): void {
-    selectElement.blur();
+    if (selectElement && typeof selectElement.blur === 'function') {
+      selectElement.blur();
+    }
+  }
+
+  toggleSortMenu(): void {
+    this.showSortMenu = !this.showSortMenu;
+  }
+
+  selectSortOption(option: SortOption, triggerElement?: HTMLElement): void {
+    this.sortBy = option;
+    this.showSortMenu = false;
+    if (triggerElement && typeof triggerElement.blur === 'function') {
+      triggerElement.blur();
+    }
+  }
+
+  toggleDueDateSort(triggerElement?: HTMLElement): void {
+    this.sortBy = this.sortBy === 'dueDate' ? 'taskTitle' : 'dueDate';
+    this.showSortMenu = false;
+    if (triggerElement && typeof triggerElement.blur === 'function') {
+      triggerElement.blur();
+    }
   }
 
   onSearchEnter(inputElement: HTMLInputElement): void {

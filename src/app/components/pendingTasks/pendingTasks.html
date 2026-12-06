@@ -36,26 +36,69 @@
           </button>
         </div>
 
-        <select
-          #sortSelectRef
-          aria-label="Sort pending tasks"
-          [(ngModel)]="sortBy"
-          (change)="onSortChange(sortSelectRef)"
-          class="sortSelect"
-        >
-          <option value="taskTitle">Title (A-Z)</option>
-          <option value="dueDate">Earliest Due Date</option>
-        </select>
+        <div class="searchFilterBar">
+          <div class="searchInputWrap">
+            <i class="bi bi-search searchLeadingIcon" aria-hidden="true"></i>
+            <input
+              #searchInputRef
+              type="text"
+              [(ngModel)]="searchQuery"
+              (keydown.enter)="onSearchEnter(searchInputRef)"
+              placeholder="Search"
+              class="searchInput"
+              aria-label="Search task"
+            />
+          </div>
 
-        <input
-          #searchInputRef
-          type="text"
-          [(ngModel)]="searchQuery"
-          (keydown.enter)="onSearchEnter(searchInputRef)"
-          placeholder="Search task..."
-          class="searchInput"
-          aria-label="Search task"
-        />
+          <div class="filterActionsGroup">
+            <div class="sortPopoverWrap">
+              <button
+                #sortTriggerBtn
+                type="button"
+                class="toolIconBtn"
+                [class.is-active]="showSortMenu || sortBy === 'dueDate'"
+                title="Sort tasks"
+                aria-label="Sort pending tasks"
+                [attr.aria-expanded]="showSortMenu"
+                (click)="toggleSortMenu()"
+              >
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+              </button>
+
+              <div *ngIf="showSortMenu" class="sortPopoverMenu" role="menu">
+                <button
+                  type="button"
+                  class="sortMenuOption"
+                  [class.is-selected]="sortBy === 'taskTitle'"
+                  (click)="selectSortOption('taskTitle', sortTriggerBtn)"
+                >
+                  <span>Title (A-Z)</span>
+                  <i *ngIf="sortBy === 'taskTitle'" class="bi bi-check2" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="sortMenuOption"
+                  [class.is-selected]="sortBy === 'dueDate'"
+                  (click)="selectSortOption('dueDate', sortTriggerBtn)"
+                >
+                  <span>Earliest Due Date</span>
+                  <i *ngIf="sortBy === 'dueDate'" class="bi bi-check2" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="toolIconBtn"
+              [class.is-active]="sortBy === 'dueDate'"
+              title="Filter by Earliest Due Date"
+              aria-label="Filter pending tasks by due date"
+              (click)="toggleDueDateSort(sortTriggerBtn)"
+            >
+              <i class="bi bi-funnel" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 

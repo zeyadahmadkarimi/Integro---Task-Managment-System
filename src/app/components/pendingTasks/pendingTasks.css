@@ -133,47 +133,126 @@
         line-height: 1;
       }
 
-    .taskListBox .toolbarControls .sortSelect,
-    .taskListBox .toolbarControls .searchInput {
-      height: 32px;
-      padding: 0 8px;
-      font-family: inherit;
-      font-size: 12.5px;
-      color: #111827;
-      background-color: #ffffff;
-      border: 1px solid #9ca3af;
-      border-radius: 2px;
-      box-sizing: border-box;
-    }
+.searchFilterBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
-    .taskListBox .toolbarControls .sortSelect {
-      min-width: 165px;
-      padding: 0 34px 0 10px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%23111827' d='M3.2 5.5a.75.75 0 0 1 1.06 0L8 9.24l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.56a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      background-size: 12px 12px;
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      cursor: pointer;
-    }
+.searchInputWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 210px;
+}
 
-    .taskListBox .toolbarControls .sortSelect:focus,
-    .taskListBox .toolbarControls .sortSelect:focus-visible {
-      outline: none;
-      border-color: #9ca3af;
-    }
+.searchLeadingIcon {
+  position: absolute;
+  left: 10px;
+  font-size: 13px;
+  color: #64748b;
+  pointer-events: none;
+  line-height: 1;
+}
 
-    .taskListBox .toolbarControls .searchInput {
-      width: 185px;
-    }
+.taskListBox .toolbarControls .searchInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1px solid #9ca3af;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
 
-    .taskListBox .toolbarControls .searchInput:focus,
-    .taskListBox .toolbarControls .searchInput:focus-visible {
-      outline: none;
-      border-color: #9ca3af;
-    }
+.taskListBox .toolbarControls .searchInput:focus,
+.taskListBox .toolbarControls .searchInput:focus-visible {
+  outline: none;
+  border-color: #1d4ed8;
+}
+
+.filterActionsGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sortPopoverWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.toolIconBtn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: #475569;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.toolIconBtn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.toolIconBtn.is-active {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.sortPopoverMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 170px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  z-index: 40;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.sortMenuOption {
+  width: 100%;
+  padding: 7px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sortMenuOption:hover {
+  background-color: #f1f5f9;
+}
+
+.sortMenuOption.is-selected {
+  color: #1d4ed8;
+  font-weight: 600;
+}
 
 /* 1.3 Table Section, Fixed Header & Scrollable Body */
 .taskListBox .tableSection {
@@ -326,13 +405,15 @@
     width: 100%;
   }
 
-  .taskListBox .toolbarControls .sortSelect {
-    flex: 1 1 auto;
-    min-width: 0;
+  .searchFilterBar {
+    width: 100%;
+    gap: 6px;
   }
 
-  .taskListBox .toolbarControls .searchInput {
-    width: 100%;
+  .searchInputWrap {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
   }
 
   .taskListBox .tableSection {
@@ -497,19 +578,56 @@
   color: #f9fafb;
 }
 
-:host-context(body.dark-mode) .taskListBox .toolbarControls .sortSelect,
+:host-context(body.dark-mode) .searchLeadingIcon {
+  color: #94a3b8;
+}
+
 :host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput {
   background-color: #181b20;
   border-color: #3b414d;
   color: #f3f4f6;
 }
 
-:host-context(body.dark-mode) .taskListBox .toolbarControls .sortSelect {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%23e5e7eb' d='M3.2 5.5a.75.75 0 0 1 1.06 0L8 9.24l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L3.2 6.56a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput:focus,
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput:focus-visible {
+  border-color: #60a5fa;
 }
 
 :host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput::placeholder {
   color: #9ca3af;
+}
+
+:host-context(body.dark-mode) .toolIconBtn {
+  color: #94a3b8;
+}
+
+:host-context(body.dark-mode) .toolIconBtn:hover {
+  background-color: #282d36;
+  color: #f3f4f6;
+}
+
+:host-context(body.dark-mode) .toolIconBtn.is-active {
+  color: #60a5fa;
+  background-color: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+:host-context(body.dark-mode) .sortPopoverMenu {
+  background-color: #20242b;
+  border-color: #3b414d;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+:host-context(body.dark-mode) .sortMenuOption {
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .sortMenuOption:hover {
+  background-color: #2a2f38;
+}
+
+:host-context(body.dark-mode) .sortMenuOption.is-selected {
+  color: #60a5fa;
 }
 
 :host-context(body.dark-mode) .taskListBox .tableSection {
