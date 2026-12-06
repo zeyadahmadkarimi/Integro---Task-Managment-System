@@ -691,8 +691,9 @@
 
   .homeContainer .queueCard .tableBox .queueTable {
     display: table;
-    width: max-content;
-    min-width: 460px;
+    width: 455px;
+    min-width: 455px;
+    table-layout: fixed;
     height: auto;
     flex: none;
   }
@@ -702,7 +703,6 @@
   .homeContainer .queueCard .tableBox .queueTable tbody tr {
     display: table-row-group;
     width: auto;
-    table-layout: auto;
     overflow: visible;
   }
 
@@ -716,7 +716,7 @@
 
   .homeContainer .queueCard .tableBox .queueTable th,
   .homeContainer .queueCard .tableBox .queueTable td {
-    padding: 8px 7px;
+    padding: 8px 6px;
   }
 
   .homeContainer .queueCard .tableBox .queueTable th {
@@ -728,13 +728,13 @@
 
   .homeContainer .queueCard .tableBox .queueTable th.colSno,
   .homeContainer .queueCard .tableBox .queueTable td.colSno {
-    width: 44px;
+    width: 42px;
     padding-left: 6px;
-    padding-right: 6px;
+    padding-right: 4px;
   }
 
   .homeContainer .queueCard .tableBox .queueTable td.taskTitleCell {
-    width: 195px;
+    width: 205px;
     text-align: left;
     line-height: 1.35;
     overflow-wrap: break-word;
@@ -743,14 +743,14 @@
 
   .homeContainer .queueCard .tableBox .queueTable th.colQueueDate,
   .homeContainer .queueCard .tableBox .queueTable td.colQueueDate {
-    width: 112px;
+    width: 115px;
     padding-left: 6px;
-    padding-right: 8px;
+    padding-right: 6px;
   }
 
   .homeContainer .queueCard .tableBox .queueTable th.colQueueStatus,
   .homeContainer .queueCard .tableBox .queueTable td.colQueueStatus {
-    width: 85px;
+    width: 93px;
     padding-left: 6px;
     padding-right: 6px;
   }
