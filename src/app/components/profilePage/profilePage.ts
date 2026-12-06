@@ -39,6 +39,8 @@ export class ProfileComponent implements OnInit {
   @Input() activeUserId: number | null = null;
   @Input() activeUserEmail = '';
 
+  private readonly sessionStorageKey = 'integro_active_user';
+
   /* ------------------------------------------------------------------------
      2.1 Account Metadata, Preferences & Summary State
      ------------------------------------------------------------------------ */
@@ -119,6 +121,69 @@ export class ProfileComponent implements OnInit {
     this.fetchLoggedInUserProfile();
   }
 
+  private readStoredActiveUser(): { id: number | null; email: string } {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return { id: null, email: '' };
+      const parsed = JSON.parse(raw);
+      const idNum = Number(parsed?.id);
+      return {
+        id: Number.isFinite(idNum) && idNum > 0 ? idNum : null,
+        email: typeof parsed?.email === 'string' ? parsed.email.trim() : ''
+      };
+    } catch {
+      return { id: null, email: '' };
+    }
+  }
+
+  private resolveTargetUser(): { id: number | null; email: string } {
+    const stored = this.readStoredActiveUser();
+    const resolvedId = stored.id ?? this.activeUserId;
+    const resolvedEmail = (stored.email || this.activeUserEmail || '').trim();
+    return { id: resolvedId, email: resolvedEmail };
+  }
+
+  private resetProfileState(): void {
+    this.userId = null;
+    this.memberSince = '';
+    this.lastLoginIp = '';
+    this.lastLoginLocation = '';
+    this.lastLoginTime = '';
+
+    this.notifyTaskReminders = false;
+    this.notifySecurityAlerts = false;
+    this.notifyProductUpdates = false;
+
+    this.savedFirstName = '';
+    this.savedMiddleName = '';
+    this.savedLastName = '';
+    this.savedEmail = '';
+    this.savedBio = '';
+
+    this.firstName = '';
+    this.middleName = '';
+    this.lastName = '';
+    this.country = '';
+    this.email = '';
+    this.dobMonth = '';
+    this.dobDay = '';
+    this.dobYear = '';
+    this.bio = '';
+
+    this.originalProfile = {
+      firstName: '',
+      middleName: '',
+      lastName: '',
+      country: '',
+      dobMonth: '',
+      dobDay: '',
+      dobYear: '',
+      bio: ''
+    };
+  }
+
   /* ------------------------------------------------------------------------
      2.3 Computed Getters (Profile Display & Password Validation Rules)
      ------------------------------------------------------------------------ */
@@ -161,9 +226,18 @@ export class ProfileComponent implements OnInit {
      2.4 DB Fetch, Load, Save, Discard & Password Handlers
      ------------------------------------------------------------------------ */
   fetchLoggedInUserProfile(): void {
+    this.resetProfileState();
+    const { id, email } = this.resolveTargetUser();
+
+    if (!id && !email) {
+      this.isLoadingProfile = false;
+      this.changeDetector.detectChanges();
+      return;
+    }
+
     this.isLoadingProfile = true;
 
-    this.taskService.getUserProfile(this.activeUserId, this.activeUserEmail).subscribe({
+    this.taskService.getUserProfile(id, email).subscribe({
       next: (dbProfile: ApiUserProfile) => {
         this.isLoadingProfile = false;
         if (dbProfile) {
@@ -226,13 +300,17 @@ export class ProfileComponent implements OnInit {
   }
 
   onPreferencesChange(): void {
-    if (!this.email && !this.userId) {
+    const target = this.resolveTargetUser();
+    const effectiveId = this.userId ?? target.id;
+    const effectiveEmail = (this.email || target.email).trim();
+
+    if (!effectiveEmail && !effectiveId) {
       return;
     }
 
     const payload: UpdateUserProfilePayload = {
-      id: this.userId,
-      email: this.email,
+      id: effectiveId,
+      email: effectiveEmail,
       firstName: this.firstName.trim() || this.savedFirstName,
       middleName: this.middleName.trim() || this.savedMiddleName,
       lastName: this.lastName.trim() || this.savedLastName,
@@ -262,6 +340,10 @@ export class ProfileComponent implements OnInit {
   }
 
   savePersonalInfo(): void {
+    const target = this.resolveTargetUser();
+    const effectiveId = this.userId ?? target.id;
+    const effectiveEmail = (this.email || target.email).trim();
+
     const cleanFirstName = this.firstName.trim();
     const cleanMiddleName = this.middleName.trim();
     const cleanLastName = this.lastName.trim();
@@ -284,8 +366,8 @@ export class ProfileComponent implements OnInit {
     const formattedDob = `${paddedDay}-${this.dobMonth}-${cleanYear}`;
 
     const updatedProfilePayload: UpdateUserProfilePayload = {
-      id: this.userId,
-      email: this.email,
+      id: effectiveId,
+      email: effectiveEmail,
       firstName: cleanFirstName,
       middleName: cleanMiddleName,
       lastName: cleanLastName,
@@ -362,6 +444,10 @@ export class ProfileComponent implements OnInit {
   }
 
   updatePassword(): void {
+    const target = this.resolveTargetUser();
+    const effectiveId = this.userId ?? target.id;
+    const effectiveEmail = (this.email || target.email).trim();
+
     if (!this.currentPassword.trim() || !this.newPassword.trim() || !this.confirmPassword.trim()) {
       this.openPopup('Missing Fields', 'Please fill in current password, new password, and confirm password.');
       return;
@@ -387,8 +473,8 @@ export class ProfileComponent implements OnInit {
 
     this.taskService
       .changePassword({
-        id: this.userId,
-        email: this.email,
+        id: effectiveId,
+        email: effectiveEmail,
         currentPassword: this.currentPassword,
         newPassword: this.newPassword
       })

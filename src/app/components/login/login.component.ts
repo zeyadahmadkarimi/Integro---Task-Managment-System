@@ -177,12 +177,22 @@ export class LoginComponent implements OnInit, OnDestroy {
     return this.getPasswordRules(pwd).every((r) => r.met);
   }
 
+  private clearActiveSession(): void {
+    try {
+      sessionStorage.removeItem(this.sessionStorageKey);
+    } catch {}
+    try {
+      localStorage.removeItem(this.sessionStorageKey);
+    } catch {}
+  }
+
   private saveSession(user: AuthUserResponse): void {
+    this.clearActiveSession();
     const storage = this.rememberMe ? localStorage : sessionStorage;
     storage.setItem(
       this.sessionStorageKey,
       JSON.stringify({
-        id: user.id,
+        id: Number(user.id),
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName
@@ -318,7 +328,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.clearActiveSession();
     this.isSubmitting = true;
+
     this.http
       .post<AuthUserResponse>(`${this.authApiBaseUrl}/login`, {
         identifier: idVal,

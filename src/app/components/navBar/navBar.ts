@@ -1,5 +1,16 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges
+} from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 interface ActiveUserSession {
   id?: number;
@@ -14,13 +25,14 @@ interface ActiveUserSession {
   templateUrl: './navBar.html',
   styleUrls: ['./navBar.css']
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   private readonly sessionStorageKey = 'integro_active_user';
 
   @Input() username = '';
   @Output() toggleSidebarClick = new EventEmitter<void>();
 
   isDarkMode = false;
+  private routerSub: Subscription | null = null;
 
   constructor(private router: Router) {}
 
@@ -28,6 +40,23 @@ export class NavbarComponent implements OnInit {
     this.isDarkMode = localStorage.getItem('darkMode') === 'true';
     document.body.classList.toggle('dark-mode', this.isDarkMode);
     this.loadLoggedInUserName();
+
+    this.routerSub = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.loadLoggedInUserName();
+      });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['username']) {
+      this.loadLoggedInUserName();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+    this.routerSub = null;
   }
 
   private loadLoggedInUserName(): void {
@@ -35,7 +64,10 @@ export class NavbarComponent implements OnInit {
       sessionStorage.getItem(this.sessionStorageKey) ||
       localStorage.getItem(this.sessionStorageKey);
 
-    if (!rawUser) return;
+    if (!rawUser) {
+      this.username = '';
+      return;
+    }
 
     try {
       const user: ActiveUserSession = JSON.parse(rawUser);
@@ -47,10 +79,12 @@ export class NavbarComponent implements OnInit {
       if (fullName) {
         this.username = fullName;
       } else if (user.email) {
-        this.username = user.email;
+        this.username = user.email.trim();
+      } else {
+        this.username = '';
       }
     } catch {
-      // Keep existing username if JSON parsing fails
+      this.username = '';
     }
   }
 
@@ -65,10 +99,20 @@ export class NavbarComponent implements OnInit {
   }
 
   onLogout(): void {
-    localStorage.removeItem(this.sessionStorageKey);
-    sessionStorage.removeItem(this.sessionStorageKey);
-    localStorage.removeItem('loggedInUser');
-    localStorage.removeItem('studentName');
+    this.username = '';
+
+    try {
+      localStorage.removeItem(this.sessionStorageKey);
+      localStorage.removeItem('loggedInUser');
+      localStorage.removeItem('studentName');
+    } catch {}
+
+    try {
+      sessionStorage.removeItem(this.sessionStorageKey);
+      sessionStorage.removeItem('loggedInUser');
+      sessionStorage.removeItem('studentName');
+    } catch {}
+
     this.router.navigate(['/login'], { replaceUrl: true });
   }
 }
