@@ -17,7 +17,7 @@
       </div>
 
       <div class="toolbarControls">
-        <div *ngIf="selectedCount > 0" class="selectionActions">
+        <div *ngIf="selectedCount > 0" class="selectionActions desktopSelectionActions">
           <button
             type="button"
             class="completeBtn"
@@ -50,53 +50,41 @@
             />
           </div>
 
-          <div class="filterActionsGroup">
-            <div class="sortPopoverWrap">
-              <button
-                #sortTriggerBtn
-                type="button"
-                class="toolIconBtn"
-                [class.is-active]="showSortMenu || sortBy === 'dueDate'"
-                title="Sort tasks"
-                aria-label="Sort pending tasks"
-                [attr.aria-expanded]="showSortMenu"
-                (click)="toggleSortMenu()"
-              >
-                <i class="bi bi-sliders" aria-hidden="true"></i>
-              </button>
-
-              <div *ngIf="showSortMenu" class="sortPopoverMenu" role="menu">
-                <button
-                  type="button"
-                  class="sortMenuOption"
-                  [class.is-selected]="sortBy === 'taskTitle'"
-                  (click)="selectSortOption('taskTitle', sortTriggerBtn)"
-                >
-                  <span>Title (A-Z)</span>
-                  <i *ngIf="sortBy === 'taskTitle'" class="bi bi-check2" aria-hidden="true"></i>
-                </button>
-                <button
-                  type="button"
-                  class="sortMenuOption"
-                  [class.is-selected]="sortBy === 'dueDate'"
-                  (click)="selectSortOption('dueDate', sortTriggerBtn)"
-                >
-                  <span>Earliest Due Date</span>
-                  <i *ngIf="sortBy === 'dueDate'" class="bi bi-check2" aria-hidden="true"></i>
-                </button>
-              </div>
-            </div>
-
+          <div class="sortPopoverWrap">
             <button
+              #sortTriggerBtn
               type="button"
               class="toolIconBtn"
-              [class.is-active]="sortBy === 'dueDate'"
-              title="Filter by Earliest Due Date"
-              aria-label="Filter pending tasks by due date"
-              (click)="toggleDueDateSort(sortTriggerBtn)"
+              [class.is-open]="showSortMenu"
+              [class.is-sorted]="sortBy === 'dueDate'"
+              title="Sort tasks"
+              aria-label="Sort pending tasks"
+              [attr.aria-expanded]="showSortMenu"
+              (click)="toggleSortMenu($event)"
             >
-              <i class="bi bi-funnel" aria-hidden="true"></i>
+              <i class="bi bi-sliders" aria-hidden="true"></i>
             </button>
+
+            <div *ngIf="showSortMenu" class="sortPopoverMenu" role="menu">
+              <button
+                type="button"
+                class="sortMenuOption"
+                [class.is-selected]="sortBy === 'taskTitle'"
+                (click)="selectSortOption('taskTitle', sortTriggerBtn)"
+              >
+                <span>Title (A-Z)</span>
+                <i *ngIf="sortBy === 'taskTitle'" class="bi bi-check2" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="sortMenuOption"
+                [class.is-selected]="sortBy === 'dueDate'"
+                (click)="selectSortOption('dueDate', sortTriggerBtn)"
+              >
+                <span>Earliest Due Date</span>
+                <i *ngIf="sortBy === 'dueDate'" class="bi bi-check2" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -127,7 +115,7 @@
         </table>
       </div>
 
-      <!-- Mobile Select-All Bar (<= 768px) -->
+      <!-- Mobile Select-All Bar + Right-Side Complete/Delete Actions (<= 768px) -->
       <div *ngIf="!isLoading && !errorMessage && visiblePendingTasks.length > 0" class="mobileSelectBar">
         <label class="mobileSelectLabel">
           <input
@@ -139,6 +127,25 @@
           />
           <span>Select All</span>
         </label>
+
+        <div *ngIf="selectedCount > 0" class="selectionActions mobileSelectionActions">
+          <button
+            type="button"
+            class="completeBtn"
+            (click)="completeSelectedTasks()"
+          >
+            <span>Complete</span>
+          </button>
+          <button
+            type="button"
+            class="iconActionBtn"
+            title="Delete"
+            aria-label="Delete selected tasks"
+            (click)="deleteSelectedTasks()"
+          >
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Loading State -->
@@ -181,18 +188,20 @@
             class="mobileTaskCard"
             [class.is-selected]="pendingTask.isSelected"
           >
-            <div class="mobileCardTop">
-              <div class="mobileCardLeft">
-                <input
-                  type="checkbox"
-                  class="rowCheck"
-                  [checked]="pendingTask.isSelected"
-                  (change)="toggleRowSelection(pendingTask.taskId, $any($event.target).checked)"
-                  aria-label="Select task"
-                />
-                <span class="mobileCardIndex">#{{ rowIndex + 1 }}</span>
-                <span class="mobileCardTitle">{{ pendingTask.taskTitle }}</span>
-              </div>
+            <div class="mobileCardHeader">
+              <input
+                type="checkbox"
+                class="rowCheck"
+                [checked]="pendingTask.isSelected"
+                (change)="toggleRowSelection(pendingTask.taskId, $any($event.target).checked)"
+                aria-label="Select task"
+              />
+              <span class="mobileCardIndex">{{ rowIndex + 1 }}.</span>
+              <span class="mobileCardTitle">{{ pendingTask.taskTitle }}</span>
+            </div>
+
+            <div class="mobileCardMeta">
+              <span class="mobileCardDateLabel">Due Date:</span>
               <span class="mobileCardDate">{{ formatDueDate(pendingTask.dueDate) }}</span>
             </div>
 

@@ -147,7 +147,10 @@ export class PendingTasksComponent implements OnInit {
     }
   }
 
-  toggleSortMenu(): void {
+  toggleSortMenu(event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
     this.showSortMenu = !this.showSortMenu;
   }
 

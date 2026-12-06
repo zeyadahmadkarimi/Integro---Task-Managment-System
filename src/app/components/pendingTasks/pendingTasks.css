@@ -76,15 +76,18 @@
     gap: 8px;
   }
 
-    .taskListBox .toolbarControls .selectionActions {
+    .selectionActions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .desktopSelectionActions {
       margin-right: 2px;
     }
 
-      .taskListBox .toolbarControls .selectionActions .completeBtn {
-        height: 32px;
+      .selectionActions .completeBtn {
+        height: 30px;
         padding: 0 11px;
         display: inline-flex;
         align-items: center;
@@ -101,14 +104,14 @@
         box-sizing: border-box;
       }
 
-      .taskListBox .toolbarControls .selectionActions .completeBtn:hover {
+      .selectionActions .completeBtn:hover {
         background-color: #f1f5f9;
         border-color: #64748b;
       }
 
-      .taskListBox .toolbarControls .selectionActions .iconActionBtn {
-        width: 32px;
-        height: 32px;
+      .selectionActions .iconActionBtn {
+        width: 30px;
+        height: 30px;
         padding: 0;
         display: inline-flex;
         align-items: center;
@@ -123,20 +126,20 @@
         box-sizing: border-box;
       }
 
-      .taskListBox .toolbarControls .selectionActions .iconActionBtn:hover {
+      .selectionActions .iconActionBtn:hover {
         background-color: #f1f5f9;
         border-color: #64748b;
         color: #0f172a;
       }
 
-      .taskListBox .toolbarControls .selectionActions .iconActionBtn i {
+      .selectionActions .iconActionBtn i {
         line-height: 1;
       }
 
 .searchFilterBar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .searchInputWrap {
@@ -174,12 +177,6 @@
   border-color: #1d4ed8;
 }
 
-.filterActionsGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .sortPopoverWrap {
   position: relative;
   display: inline-flex;
@@ -193,24 +190,40 @@
   align-items: center;
   justify-content: center;
   background-color: transparent;
+  background: transparent;
   color: #475569;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 3px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
 
 .toolIconBtn:hover {
-  background-color: #f1f5f9;
+  background-color: transparent;
+  background: transparent;
   color: #0f172a;
 }
 
-.toolIconBtn.is-active {
+.toolIconBtn:focus,
+.toolIconBtn:focus-visible,
+.toolIconBtn:active {
+  background-color: transparent;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.toolIconBtn.is-open,
+.toolIconBtn.is-sorted {
+  background-color: transparent;
+  background: transparent;
   color: #1d4ed8;
-  background-color: #eff6ff;
-  border-color: #bfdbfe;
 }
 
 .sortPopoverMenu {
@@ -394,6 +407,10 @@
 2. Responsive Rules (Mobile Card Style <= 768px)
    ========================================================================== */
 @media (max-width: 768px) {
+  .desktopSelectionActions {
+    display: none;
+  }
+
   .taskListBox {
     height: auto;
     min-height: 360px;
@@ -430,23 +447,40 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 4px 10px;
+    gap: 10px;
+    padding: 4px 2px 10px;
   }
 
   .mobileSelectLabel {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     color: #374151;
     cursor: pointer;
   }
 
   .mobileSelectLabel .rowCheck {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     cursor: pointer;
+  }
+
+  .mobileSelectionActions {
+    gap: 7px;
+  }
+
+  .mobileSelectionActions .completeBtn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .mobileSelectionActions .iconActionBtn {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
   }
 
   .mobileTaskCards {
@@ -468,23 +502,14 @@
     background-color: #f8faff;
   }
 
-  .mobileCardTop {
+  .mobileCardHeader {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 7px;
     margin-bottom: 6px;
   }
 
-  .mobileCardLeft {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .mobileCardLeft .rowCheck {
+  .mobileCardHeader .rowCheck {
     width: 15px;
     height: 15px;
     margin-top: 2px;
@@ -493,14 +518,16 @@
   }
 
   .mobileCardIndex {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    color: #4b5563;
-    line-height: 1.4;
+    color: #475569;
+    line-height: 1.35;
     flex-shrink: 0;
   }
 
   .mobileCardTitle {
+    flex: 1;
+    min-width: 0;
     font-size: 13.5px;
     font-weight: 600;
     color: #111827;
@@ -508,26 +535,32 @@
     word-break: break-word;
   }
 
+  .mobileCardMeta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+
+  .mobileCardDateLabel {
+    font-weight: 600;
+    color: #64748b;
+  }
+
   .mobileCardDate {
-    font-size: 11.5px;
     font-weight: 600;
     color: #334155;
-    background-color: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    border-radius: 2px;
-    padding: 2px 7px;
-    white-space: nowrap;
-    flex-shrink: 0;
   }
 
   .mobileCardDesc {
     margin: 0;
-    padding-left: 23px;
     font-size: 12.5px;
     line-height: 1.45;
     color: #4b5563;
-    text-align: left;
-    word-break: break-word;
+    text-align: justify;
+    text-justify: inter-word;
+    overflow-wrap: break-word;
   }
 }
 
@@ -564,15 +597,15 @@
   color: #60a5fa;
 }
 
-:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .completeBtn,
-:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .iconActionBtn {
+:host-context(body.dark-mode) .selectionActions .completeBtn,
+:host-context(body.dark-mode) .selectionActions .iconActionBtn {
   background-color: #282d36;
   border-color: #3b414d;
   color: #e5e7eb;
 }
 
-:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .completeBtn:hover,
-:host-context(body.dark-mode) .taskListBox .toolbarControls .selectionActions .iconActionBtn:hover {
+:host-context(body.dark-mode) .selectionActions .completeBtn:hover,
+:host-context(body.dark-mode) .selectionActions .iconActionBtn:hover {
   background-color: #313742;
   border-color: #4b5260;
   color: #f9fafb;
@@ -598,18 +631,25 @@
 }
 
 :host-context(body.dark-mode) .toolIconBtn {
+  background-color: transparent;
+  background: transparent;
   color: #94a3b8;
 }
 
 :host-context(body.dark-mode) .toolIconBtn:hover {
-  background-color: #282d36;
+  background-color: transparent;
+  background: transparent;
   color: #f3f4f6;
 }
 
-:host-context(body.dark-mode) .toolIconBtn.is-active {
+:host-context(body.dark-mode) .toolIconBtn:focus,
+:host-context(body.dark-mode) .toolIconBtn:focus-visible,
+:host-context(body.dark-mode) .toolIconBtn:active,
+:host-context(body.dark-mode) .toolIconBtn.is-open,
+:host-context(body.dark-mode) .toolIconBtn.is-sorted {
+  background-color: transparent;
+  background: transparent;
   color: #60a5fa;
-  background-color: rgba(59, 130, 246, 0.14);
-  border-color: rgba(96, 165, 250, 0.35);
 }
 
 :host-context(body.dark-mode) .sortPopoverMenu {
@@ -654,9 +694,11 @@
     background-color: #2b323d;
   }
 
+  :host-context(body.dark-mode) .mobileCardDateLabel {
+    color: #94a3b8;
+  }
+
   :host-context(body.dark-mode) .mobileCardDate {
-    background-color: #181b20;
-    border-color: #3b414d;
     color: #e5e7eb;
   }
 
