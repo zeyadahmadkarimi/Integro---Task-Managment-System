@@ -108,6 +108,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     return 'Pending';
   }
 
+  private normalizeIsoDate(dateStr: string): string {
+    if (!dateStr) return '';
+    return String(dateStr).trim().slice(0, 10);
+  }
+
   /* ------------------------------------------------------------------------
      2.3 API Data Loading & Summary Metrics
      ------------------------------------------------------------------------ */
@@ -128,7 +133,7 @@ export class HomeComponent implements OnInit, OnDestroy {
           id: item.id,
           title: item.title,
           assignedDate: item.assignedDate || '',
-          dueDate: item.dueDate || '',
+          dueDate: this.normalizeIsoDate(item.dueDate || ''),
           status: this.normalizeStatus(item.status)
         }));
         this.loadTasks(mapped);
@@ -145,12 +150,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   loadTasks(rawTasks: HomeTaskItem[]): void {
-    this.tasks = (rawTasks || []).map((taskItem, itemIndex) => ({
-      ...taskItem,
-      id: taskItem.id || itemIndex + 1,
-      status: this.normalizeStatus(taskItem.status),
-      title: taskItem.dueDate === this.todayIso ? this.cleanTitle(taskItem.title) : taskItem.title
-    }));
+    this.tasks = (rawTasks || []).map((taskItem, itemIndex) => {
+      const normalizedDue = this.normalizeIsoDate(taskItem.dueDate);
+      return {
+        ...taskItem,
+        id: taskItem.id || itemIndex + 1,
+        dueDate: normalizedDue,
+        status: this.normalizeStatus(taskItem.status),
+        title: normalizedDue === this.todayIso ? this.cleanTitle(taskItem.title) : taskItem.title
+      };
+    });
     this.selectedTodayIds.clear();
   }
 
@@ -255,7 +264,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   get filteredPendingTasks(): HomeTaskItem[] {
     return this.tasks
-      .filter((taskItem) => taskItem.status === 'Pending')
+      .filter((taskItem) => taskItem.status === 'Pending' && taskItem.dueDate !== this.todayIso)
       .sort((firstTask, secondTask) => this.sortByDueDate(firstTask, secondTask));
   }
 
