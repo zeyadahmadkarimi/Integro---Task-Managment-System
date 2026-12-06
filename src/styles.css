@@ -1,4 +1,4 @@
-html,
+/* html,
 body {
   margin: 0;
   padding: 0;
@@ -60,8 +60,8 @@ body.dark-mode textarea::placeholder {
   .main-content-area,
   .content-wrapper,
   .page-container {
-    padding-top: 72px !important;
-    padding-bottom: 76px !important;
+    padding-top:20px !important;
+    padding-bottom: 20px !important;
     box-sizing: border-box !important;
   }
-}
+} */
