@@ -66,6 +66,19 @@ export class PendingTasksComponent implements OnInit {
     }
   }
 
+  private normalizeStatus(status: unknown): 'Pending' | 'Working' | 'Completed' {
+    if (status === 0 || status === '0' || String(status).toLowerCase() === 'pending') {
+      return 'Pending';
+    }
+    if (status === 1 || status === '1' || String(status).toLowerCase() === 'working') {
+      return 'Working';
+    }
+    if (status === 2 || status === '2' || String(status).toLowerCase() === 'completed') {
+      return 'Completed';
+    }
+    return 'Pending';
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.showSortMenu) {
@@ -94,7 +107,7 @@ export class PendingTasksComponent implements OnInit {
     this.taskService.getTasks({ userId }).subscribe({
       next: (items: ApiTaskItem[]) => {
         const mapped: DbPendingTask[] = (items || [])
-          .filter((item) => item.status === 'Pending')
+          .filter((item) => this.normalizeStatus(item.status) === 'Pending')
           .map((item) => ({
             taskId: item.id,
             taskTitle: item.title,

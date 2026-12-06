@@ -70,6 +70,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      2.2 Lifecycle Hooks
      ------------------------------------------------------------------------ */
   ngOnInit(): void {
+    this.todayIso = this.getTodayIso();
     this.fetchTasks();
     this.loadNotes();
     this.setupVoiceTyping();
@@ -94,6 +95,19 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  private normalizeStatus(status: unknown): HomeTaskStatus {
+    if (status === 0 || status === '0' || String(status).toLowerCase() === 'pending') {
+      return 'Pending';
+    }
+    if (status === 1 || status === '1' || String(status).toLowerCase() === 'working') {
+      return 'Working';
+    }
+    if (status === 2 || status === '2' || String(status).toLowerCase() === 'completed') {
+      return 'Completed';
+    }
+    return 'Pending';
+  }
+
   /* ------------------------------------------------------------------------
      2.3 API Data Loading & Summary Metrics
      ------------------------------------------------------------------------ */
@@ -110,16 +124,14 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     this.taskService.getTasks(userId).subscribe({
       next: (items: ApiTaskItem[]) => {
-        console.log('API items received:', items);
         const mapped: HomeTaskItem[] = (items || []).map((item) => ({
           id: item.id,
           title: item.title,
           assignedDate: item.assignedDate || '',
           dueDate: item.dueDate || '',
-          status: item.status
+          status: this.normalizeStatus(item.status)
         }));
         this.loadTasks(mapped);
-        console.log('Home tasks loaded:', this.tasks.length);
         this.isLoadingTasks = false;
         this.cdr.detectChanges();
       },
@@ -136,6 +148,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.tasks = (rawTasks || []).map((taskItem, itemIndex) => ({
       ...taskItem,
       id: taskItem.id || itemIndex + 1,
+      status: this.normalizeStatus(taskItem.status),
       title: taskItem.dueDate === this.todayIso ? this.cleanTitle(taskItem.title) : taskItem.title
     }));
     this.selectedTodayIds.clear();
@@ -242,7 +255,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   get filteredPendingTasks(): HomeTaskItem[] {
     return this.tasks
-      .filter((taskItem) => taskItem.status === 'Pending' && taskItem.dueDate < this.todayIso)
+      .filter((taskItem) => taskItem.status === 'Pending')
       .sort((firstTask, secondTask) => this.sortByDueDate(firstTask, secondTask));
   }
 
@@ -433,9 +446,11 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private sortByDueDate(firstTask: HomeTaskItem, secondTask: HomeTaskItem): number {
-    if (firstTask.dueDate === secondTask.dueDate) {
+    const a = firstTask.dueDate || '9999-12-31';
+    const b = secondTask.dueDate || '9999-12-31';
+    if (a === b) {
       return firstTask.id - secondTask.id;
     }
-    return firstTask.dueDate < secondTask.dueDate ? -1 : 1;
+    return a < b ? -1 : 1;
   }
 }
