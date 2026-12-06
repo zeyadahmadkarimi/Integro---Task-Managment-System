@@ -20,8 +20,8 @@
             <img
               src="/integro-login-logo.svg"
               alt="Integro Logo"
-              width="104"
-              height="106"
+              width="118"
+              height="120"
               class="brand-logo"
               draggable="false"
             />
@@ -65,6 +65,7 @@
         <!-- ==================== 1. LOGIN ==================== -->
         <form
           *ngIf="activeView === 'login'"
+          class="autono-login-form"
           ngNativeValidate
           (ngSubmit)="onLogin()"
           (input)="clearError()"
