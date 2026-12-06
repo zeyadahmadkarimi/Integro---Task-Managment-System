@@ -1,5 +1,5 @@
 <div class="login-wrapper">
-  <!-- ==================== CLASSIC ALERT POPUP (NO BLUR) ==================== -->
+  <!-- ==================== CLASSIC ALERT POPUP (MATCHING REFERENCE) ==================== -->
   <div
     *ngIf="errorMessage || (infoMessage && !(activeView === 'register' && registerStep === 2))"
     class="classic-dialog-backdrop"
@@ -10,11 +10,42 @@
     <div class="classic-dialog-box" [class.is-error]="!!errorMessage">
       <div class="classic-dialog-header">
         <span class="classic-dialog-title">
-          {{ errorMessage ? 'Alert' : 'Notice' }}
+          {{ errorMessage ? 'Invalid Credentials' : 'Notice' }}
         </span>
       </div>
 
       <div class="classic-dialog-body">
+        <div class="classic-dialog-icon-circle" aria-hidden="true">
+          <svg
+            *ngIf="errorMessage"
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <svg
+            *ngIf="!errorMessage"
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="12" y1="8" x2="12" y2="8"></line>
+            <line x1="12" y1="12" x2="12" y2="16"></line>
+          </svg>
+        </div>
+
         <p class="classic-dialog-text">
           {{ errorMessage || infoMessage }}
         </p>
