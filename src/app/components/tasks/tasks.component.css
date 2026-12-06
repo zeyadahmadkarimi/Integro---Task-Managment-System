@@ -182,28 +182,49 @@
   border-color: #1d4ed8;
 }
 
-.date-input-wrap {
+.date-picker-box {
   position: relative;
+  display: flex;
+  align-items: center;
   width: 100%;
 }
 
-.date-input-wrap:not(.has-value) input[type='date'] {
-  color: transparent;
+.date-picker-box input[type='text'] {
+  padding-right: 34px;
 }
 
-.date-input-wrap:not(.has-value) input[type='date']::-webkit-datetime-edit {
-  color: transparent;
-}
-
-.date-placeholder {
+.date-cal-btn {
   position: absolute;
-  left: 9px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 30px;
+  border: none;
+  border-left: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #374151;
   font-size: 13px;
-  color: #9ca3af;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-cal-btn:hover {
+  background-color: #eef2f6;
+  color: #111827;
+}
+
+.hidden-date-picker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
   pointer-events: none;
-  line-height: 1;
+  border: 0;
+  padding: 0;
 }
 
 .button-right {
@@ -389,8 +410,9 @@
     font-size: 14.5px;
   }
 
-  .date-placeholder {
-    font-size: 14.5px;
+  .date-cal-btn {
+    width: 34px;
+    font-size: 14px;
   }
 
   .desc-textarea {
@@ -475,8 +497,7 @@
 :host-context(body.dark-mode) .desc-col,
 :host-context(body.dark-mode) .empty-msg,
 :host-context(body.dark-mode) .popup-close,
-:host-context(body.dark-mode) .popup-key,
-:host-context(body.dark-mode) .date-placeholder {
+:host-context(body.dark-mode) .popup-key {
   color: #9ca3af;
 }
 
@@ -523,6 +544,16 @@
 :host-context(body.dark-mode) .input-group select:focus,
 :host-context(body.dark-mode) .input-group textarea:focus {
   border-color: #60a5fa;
+}
+
+:host-context(body.dark-mode) .date-cal-btn {
+  background-color: #262b33;
+  border-left-color: #3b414d;
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .date-cal-btn:hover {
+  background-color: #313742;
 }
 
 :host-context(body.dark-mode) .btn-cancel,

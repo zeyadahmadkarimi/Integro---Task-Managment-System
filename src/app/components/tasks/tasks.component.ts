@@ -34,6 +34,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   taskDescription = '';
   taskStatus: TaskStatus = 'Pending';
   taskDueDate = '';
+  taskDueDateDisplay = '';
   editingTaskId: number | null = null;
 
   sortBy: 'newest' | 'dueDate' | 'title' = 'newest';
@@ -58,11 +59,72 @@ export class TasksComponent implements OnInit, OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
-  openDatePicker(input: HTMLInputElement): void {
-    const picker = input as HTMLInputElement & { showPicker?: () => void };
-    if (typeof picker.showPicker === 'function') {
-      picker.showPicker();
+  openDueDatePicker(picker: HTMLInputElement): void {
+    const el = picker as HTMLInputElement & { showPicker?: () => void };
+    if (typeof el.showPicker === 'function') {
+      el.showPicker();
+    } else {
+      el.focus();
+      el.click();
     }
+  }
+
+  onCalendarDatePicked(isoDate: string): void {
+    if (!isoDate) {
+      this.taskDueDate = '';
+      this.taskDueDateDisplay = '';
+      return;
+    }
+
+    const clampedIso = isoDate < this.minDueDate ? this.minDueDate : isoDate;
+    this.taskDueDate = clampedIso;
+    this.taskDueDateDisplay = this.formatIsoToDdMmYyyy(clampedIso);
+  }
+
+  onDueDateInputChange(rawValue: string): void {
+    const digits = (rawValue || '').replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+    }
+
+    this.taskDueDateDisplay = formatted;
+
+    if (digits.length === 8) {
+      const dd = Number(digits.slice(0, 2));
+      const mm = Number(digits.slice(2, 4));
+      const yyyy = Number(digits.slice(4, 8));
+      const candidateIso = `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+
+      if (this.isValidCalendarDate(dd, mm, yyyy) && candidateIso >= this.minDueDate) {
+        this.taskDueDate = candidateIso;
+      } else {
+        this.taskDueDate = '';
+      }
+    } else {
+      this.taskDueDate = '';
+    }
+  }
+
+  private formatIsoToDdMmYyyy(isoDate: string): string {
+    const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return '';
+    return `${match[3]}-${match[2]}-${match[1]}`;
+  }
+
+  private isValidCalendarDate(day: number, month: number, year: number): boolean {
+    if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return false;
+    }
+    const dateObj = new Date(year, month - 1, day);
+    return (
+      dateObj.getFullYear() === year &&
+      dateObj.getMonth() === month - 1 &&
+      dateObj.getDate() === day
+    );
   }
 
   ngOnInit(): void {
@@ -266,6 +328,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.taskDescription = task.description;
     this.taskStatus = task.status;
     this.taskDueDate = task.dueDate;
+    this.taskDueDateDisplay = this.formatIsoToDdMmYyyy(task.dueDate);
     this.closePopup();
   }
 
@@ -362,5 +425,6 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.taskDescription = '';
     this.taskStatus = 'Pending';
     this.taskDueDate = '';
+    this.taskDueDateDisplay = '';
   }
 }
