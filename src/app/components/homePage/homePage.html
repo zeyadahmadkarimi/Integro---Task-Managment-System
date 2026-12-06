@@ -57,11 +57,13 @@
               <button
                 type="button"
                 class="btnBulkAction btnBulkPrimary"
+                [disabled]="isUpdatingBulk"
                 (click)="applyBulkStatus('Working')"
               >Start ({{ selectedTodayIds.size }})</button>
               <button
                 type="button"
                 class="btnBulkAction"
+                [disabled]="isUpdatingBulk"
                 (click)="applyBulkStatus('Completed')"
               >Complete ({{ selectedTodayIds.size }})</button>
             </ng-container>
@@ -78,7 +80,7 @@
                     id="selectAllToday"
                     class="taskCheckbox"
                     title="Select All"
-                    [disabled]="todaysActiveTasks.length === 0"
+                    [disabled]="todaysActiveTasks.length === 0 || isUpdatingBulk"
                     [checked]="todaysActiveTasks.length > 0 && areAllTodaySelected"
                     (change)="toggleSelectAllToday($any($event.target).checked)"
                   />
@@ -94,6 +96,7 @@
                   <input
                     type="checkbox"
                     class="taskCheckbox"
+                    [disabled]="isUpdatingBulk"
                     [checked]="selectedTodayIds.has(taskItem.id)"
                     (change)="toggleTaskSelection(taskItem.id)"
                   />

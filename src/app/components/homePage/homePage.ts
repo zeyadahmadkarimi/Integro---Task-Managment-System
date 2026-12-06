@@ -46,6 +46,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   tasks: HomeTaskItem[] = [];
   selectedTodayIds = new Set<number>();
   isLoadingTasks = false;
+  isUpdatingBulk = false;
 
   quickNotes: QuickNoteItem[] = [];
   newQuickNoteText = '';
@@ -116,7 +117,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   /* ------------------------------------------------------------------------
      2.3 API Data Loading & Summary Metrics
      ------------------------------------------------------------------------ */
-  fetchTasks(): void {
+  fetchTasks(silent = false): void {
     const userId = this.currentUserId;
     if (!userId) {
       this.loadTasks([]);
@@ -125,7 +126,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isLoadingTasks = true;
+    if (!silent) {
+      this.isLoadingTasks = true;
+    }
 
     this.taskService.getTasks(userId).subscribe({
       next: (items: ApiTaskItem[]) => {
@@ -142,7 +145,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Home tasks API error:', err);
-        this.loadTasks([]);
+        if (!silent) {
+          this.loadTasks([]);
+        }
         this.isLoadingTasks = false;
         this.cdr.detectChanges();
       }
@@ -216,15 +221,18 @@ export class HomeComponent implements OnInit, OnDestroy {
   applyBulkStatus(nextStatus: 'Working' | 'Completed'): void {
     const ids = Array.from(this.selectedTodayIds);
     const userId = this.currentUserId;
-    if (ids.length === 0 || !userId) {
+    if (ids.length === 0 || !userId || this.isUpdatingBulk) {
       return;
     }
+
+    this.isUpdatingBulk = true;
+    const idSet = new Set(ids);
 
     this.taskService.bulkUpdateStatus(ids, nextStatus, userId).subscribe({
       next: () => {
         this.keepTodayScroll(() => {
           this.tasks = this.tasks.map((taskItem) =>
-            this.selectedTodayIds.has(taskItem.id) ? { ...taskItem, status: nextStatus } : taskItem
+            idSet.has(taskItem.id) ? { ...taskItem, status: nextStatus } : taskItem
           );
 
           if (nextStatus === 'Completed') {
@@ -238,10 +246,15 @@ export class HomeComponent implements OnInit, OnDestroy {
             this.selectedTodayIds.clear();
           }
         });
+
+        this.isUpdatingBulk = false;
         this.cdr.detectChanges();
+        this.fetchTasks(true);
       },
       error: (err) => {
         console.error('Bulk status update error:', err);
+        this.isUpdatingBulk = false;
+        this.cdr.detectChanges();
       }
     });
   }
