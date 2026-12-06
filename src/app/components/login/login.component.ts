@@ -491,7 +491,29 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.registerEmail = email;
     this.registerMobile = mobileDigits;
-    this.issueRegisterOtp(true);
+    this.isSubmitting = true;
+
+    this.http
+      .post<{ available?: boolean }>(`${this.authApiBaseUrl}/check-contact`, {
+        email: this.registerEmail,
+        mobile: this.registerMobile
+      })
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.issueRegisterOtp(true);
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          const msg =
+            err?.error?.message ||
+            (err?.status === 409
+              ? 'This email or mobile number is already registered.'
+              : 'Could not verify email or mobile number.');
+          this.showError(msg);
+          this.refreshView();
+        }
+      });
   }
 
   resendRegisterOtp(): void {
