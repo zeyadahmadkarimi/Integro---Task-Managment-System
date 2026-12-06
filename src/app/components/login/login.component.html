@@ -1,35 +1,33 @@
 <div class="login-wrapper">
-  <!-- ==================== MODAL ALERT POPUP (ERROR / INFO) ==================== -->
+  <!-- ==================== CLASSIC ALERT POPUP (NO BLUR) ==================== -->
   <div
     *ngIf="errorMessage || (infoMessage && !(activeView === 'register' && registerStep === 2))"
-    class="auth-modal-backdrop"
+    class="classic-dialog-backdrop"
     role="dialog"
     aria-modal="true"
     [attr.aria-label]="errorMessage ? 'Error alert' : 'Information notice'"
   >
-    <div class="auth-modal-card" [class.is-error]="!!errorMessage" [class.is-info]="!errorMessage && !!infoMessage">
-      <div class="auth-modal-top-bar"></div>
+    <div class="classic-dialog-box" [class.is-error]="!!errorMessage">
+      <div class="classic-dialog-header">
+        <span class="classic-dialog-title">
+          {{ errorMessage ? 'Alert' : 'Notice' }}
+        </span>
+      </div>
 
-      <div class="auth-modal-body">
-        <div class="auth-modal-icon-badge" aria-hidden="true">
-          <i class="bi" [ngClass]="errorMessage ? 'bi-exclamation-lg' : 'bi-info-lg'"></i>
-        </div>
-
-        <h3 class="auth-modal-title">
-          {{ errorMessage ? 'Sign-in / Verification Notice' : 'Information' }}
-        </h3>
-
-        <p class="auth-modal-message">
+      <div class="classic-dialog-body">
+        <p class="classic-dialog-text">
           {{ errorMessage || infoMessage }}
         </p>
 
-        <button
-          type="button"
-          class="auth-modal-btn"
-          (click)="errorMessage ? clearError() : (infoMessage = '')"
-        >
-          OK
-        </button>
+        <div class="classic-dialog-actions">
+          <button
+            type="button"
+            class="classic-dialog-btn"
+            (click)="errorMessage ? clearError() : (infoMessage = '')"
+          >
+            OK
+          </button>
+        </div>
       </div>
     </div>
   </div>
