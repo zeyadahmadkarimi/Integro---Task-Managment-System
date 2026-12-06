@@ -598,7 +598,7 @@
   .homeContainer .todaysCard .tableBox .todaysTable {
     display: table;
     width: max-content;
-    min-width: 690px;
+    min-width: 534px;
     height: auto;
     flex: none;
   }
@@ -620,6 +620,11 @@
     display: table-row;
   }
 
+  .homeContainer .todaysCard .tableBox .dataTable th,
+  .homeContainer .todaysCard .tableBox .dataTable td {
+    padding: 9px 7px;
+  }
+
   .homeContainer .todaysCard .tableBox .dataTable th {
     position: sticky;
     top: 0;
@@ -627,14 +632,28 @@
     background: #f9fafb;
   }
 
+  .homeContainer .todaysCard .tableBox .dataTable th.colCheck,
+  .homeContainer .todaysCard .tableBox .dataTable td.colCheck {
+    width: 30px;
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+
+  .homeContainer .todaysCard .tableBox .dataTable th.colSno,
+  .homeContainer .todaysCard .tableBox .dataTable td.colSno {
+    width: 44px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
   .homeContainer .todaysCard .tableBox .dataTable th.colDesc,
   .homeContainer .todaysCard .tableBox .dataTable td.taskDescCell {
     display: table-cell;
-    width: 250px;
+    width: 230px;
   }
 
   .homeContainer .todaysCard .tableBox .dataTable td.taskTitleCell {
-    width: 185px;
+    width: 145px;
     text-align: left;
     line-height: 1.4;
     overflow-wrap: break-word;
@@ -647,6 +666,10 @@
     line-height: 1.4;
     overflow-wrap: break-word;
     word-break: break-word;
+  }
+
+  .homeContainer .todaysCard .tableBox .dataTable .colStatus {
+    width: 85px;
   }
 
   .homeContainer .summaryGrid {
