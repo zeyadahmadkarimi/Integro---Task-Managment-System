@@ -15,8 +15,11 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AngularClient", policy =>
     {
         policy.SetIsOriginAllowed(origin =>
-                origin == "http://localhost:4200" ||
-                origin.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase))
+                !string.IsNullOrWhiteSpace(origin) &&
+                (origin.Equals("http://localhost:4200", StringComparison.OrdinalIgnoreCase) ||
+                 origin.Equals("https://www.integrodesk.tech", StringComparison.OrdinalIgnoreCase) ||
+                 origin.Equals("https://integrodesk.tech", StringComparison.OrdinalIgnoreCase) ||
+                 origin.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase)))
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
