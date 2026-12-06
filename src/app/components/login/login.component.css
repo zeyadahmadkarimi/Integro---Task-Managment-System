@@ -24,7 +24,7 @@
 
 .classic-dialog-box {
   width: 100%;
-  max-width: 360px;
+  max-width: 343px;
   background-color: #ffffff;
   border: 1px solid #94a3b8;
   border-radius: 3px;
@@ -690,7 +690,7 @@
 }
 
 .bottom-links {
-  margin-top: 14px;
+  margin-top: 12px;
   text-align: center;
   font-size: 13.5px;
   color: #475569;
@@ -701,7 +701,7 @@
 }
 
 .copyright-footer {
-  margin-top: 16px;
+  margin-top: 10px;
   text-align: center;
   font-size: 12.5px;
   font-weight: 400;
@@ -736,7 +736,7 @@
     justify-content: flex-start;
     border-right: none;
     box-shadow: none;
-    padding: 18px 20px 14px;
+    padding: 14px 20px 12px;
   }
 
   .login-card {
@@ -748,22 +748,22 @@
   }
 
   .brand-header {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .brand-logo-wrap,
   .brand-logo {
-    width: 112px;
-    height: 114px;
+    width: 104px;
+    height: 106px;
   }
 
   .brand-tagline {
-    margin-bottom: 24px;
-    font-size: 14px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
   }
 
   .welcome-heading {
-    font-size: 19px;
+    font-size: 18.5px;
   }
 
   .autono-login-form {
@@ -773,39 +773,43 @@
   }
 
   .form-group {
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
 
   .form-group label {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     font-size: 13px;
   }
 
   .form-group input,
   .form-group select {
-    height: 41px;
+    height: 40px;
     font-size: 13.5px;
   }
 
   .toggle-btn,
   .captcha-box,
   .icon-refresh-btn {
-    height: 41px;
+    height: 40px;
   }
 
   .between-row {
     margin-top: 2px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .primary-btn {
-    height: 43px;
+    height: 42px;
     font-size: 14.5px;
+  }
+
+  .bottom-links {
+    margin-top: 10px;
   }
 
   .copyright-footer {
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: 8px;
     font-size: 12px;
   }
 
