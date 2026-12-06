@@ -120,6 +120,7 @@ public class AuthController : ControllerBase
             FirstName = (request.FirstName ?? string.Empty).Trim(),
             MiddleName = string.IsNullOrWhiteSpace(request.MiddleName) ? null : request.MiddleName.Trim(),
             LastName = (request.LastName ?? string.Empty).Trim(),
+            Bio = string.IsNullOrWhiteSpace(request.Bio) ? null : request.Bio.Trim(),
             ReceiveOffers = request.ReceiveOffers,
             CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
         };
@@ -129,13 +130,7 @@ public class AuthController : ControllerBase
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
-        return Ok(new
-        {
-            id = user.Id,
-            email = user.Email,
-            firstName = user.FirstName,
-            lastName = user.LastName
-        });
+        return Ok(BuildProfileResponse(user));
     }
 
     [HttpPost("login")]
@@ -155,14 +150,113 @@ public class AuthController : ControllerBase
         if (verifyResult == PasswordVerificationResult.Failed)
             return Unauthorized(new { message = "Invalid credentials. Please check email/mobile and password." });
 
-        return Ok(new
+        return Ok(BuildProfileResponse(user));
+    }
+
+    [HttpGet("profile")]
+    public async Task<IActionResult> GetProfile([FromQuery] int? id, [FromQuery] string? email)
+    {
+        AppUser? user = null;
+
+        if (id.HasValue && id.Value > 0)
         {
-            id = user.Id,
-            email = user.Email,
-            mobile = user.Mobile,
-            firstName = user.FirstName,
-            lastName = user.LastName
-        });
+            user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id.Value);
+        }
+        else if (!string.IsNullOrWhiteSpace(email))
+        {
+            user = await FindUserByIdentifierAsync(email.Trim());
+        }
+        else
+        {
+            user = await _db.Users.OrderByDescending(u => u.Id).FirstOrDefaultAsync();
+        }
+
+        if (user == null)
+            return NotFound(new { message = "User profile not found." });
+
+        return Ok(BuildProfileResponse(user));
+    }
+
+    [HttpPut("profile")]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
+    {
+        AppUser? user = null;
+
+        if (request.Id.HasValue && request.Id.Value > 0)
+        {
+            user = await _db.Users.FirstOrDefaultAsync(u => u.Id == request.Id.Value);
+        }
+        else if (!string.IsNullOrWhiteSpace(request.Email))
+        {
+            user = await FindUserByIdentifierAsync(request.Email.Trim());
+        }
+
+        if (user == null)
+            return NotFound(new { message = "User account not found." });
+
+        var firstName = (request.FirstName ?? string.Empty).Trim();
+        var lastName = (request.LastName ?? string.Empty).Trim();
+        var country = (request.Country ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) || string.IsNullOrWhiteSpace(country))
+            return BadRequest(new { message = "First name, last name, and country are required." });
+
+        var dobValue = (request.Dob ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(dobValue) &&
+            !string.IsNullOrWhiteSpace(request.DobDay) &&
+            !string.IsNullOrWhiteSpace(request.DobMonth) &&
+            !string.IsNullOrWhiteSpace(request.DobYear))
+        {
+            var dayPadded = request.DobDay.Trim().PadLeft(2, '0');
+            var monthPadded = request.DobMonth.Trim().PadLeft(2, '0');
+            dobValue = $"{dayPadded}-{monthPadded}-{request.DobYear.Trim()}";
+        }
+
+        user.FirstName = firstName;
+        user.MiddleName = string.IsNullOrWhiteSpace(request.MiddleName) ? null : request.MiddleName.Trim();
+        user.LastName = lastName;
+        user.Country = country;
+        user.Dob = dobValue;
+        user.Bio = string.IsNullOrWhiteSpace(request.Bio) ? null : request.Bio.Trim();
+
+        if (request.ReceiveOffers.HasValue)
+        {
+            user.ReceiveOffers = request.ReceiveOffers.Value;
+        }
+
+        await _db.SaveChangesAsync();
+
+        return Ok(BuildProfileResponse(user));
+    }
+
+    [HttpPut("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        AppUser? user = null;
+
+        if (request.Id.HasValue && request.Id.Value > 0)
+        {
+            user = await _db.Users.FirstOrDefaultAsync(u => u.Id == request.Id.Value);
+        }
+        else if (!string.IsNullOrWhiteSpace(request.Email))
+        {
+            user = await FindUserByIdentifierAsync(request.Email.Trim());
+        }
+
+        if (user == null)
+            return NotFound(new { message = "User account not found." });
+
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword) || string.IsNullOrWhiteSpace(request.NewPassword))
+            return BadRequest(new { message = "Current password and new password are required." });
+
+        var verifyCurrent = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.CurrentPassword);
+        if (verifyCurrent == PasswordVerificationResult.Failed)
+            return BadRequest(new { message = "Current password is incorrect." });
+
+        user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { message = "Password updated successfully." });
     }
 
     [HttpPost("reset-password")]
@@ -182,6 +276,29 @@ public class AuthController : ControllerBase
         await _db.SaveChangesAsync();
 
         return Ok(new { message = "Password updated successfully." });
+    }
+
+    private object BuildProfileResponse(AppUser user)
+    {
+        var memberSinceDate = user.CreatedAt > 0
+            ? DateTimeOffset.FromUnixTimeSeconds(user.CreatedAt).ToLocalTime().ToString("dd-MM-yyyy")
+            : string.Empty;
+
+        return new
+        {
+            id = user.Id,
+            email = user.Email,
+            mobile = user.Mobile,
+            country = user.Country,
+            dob = user.Dob,
+            firstName = user.FirstName,
+            middleName = user.MiddleName ?? string.Empty,
+            lastName = user.LastName,
+            bio = user.Bio ?? string.Empty,
+            receiveOffers = user.ReceiveOffers,
+            memberSince = memberSinceDate,
+            createdAt = user.CreatedAt
+        };
     }
 
     private async Task<AppUser?> FindUserByIdentifierAsync(string identifier)
@@ -211,9 +328,33 @@ public record RegisterUserRequest(
     string FirstName,
     string? MiddleName,
     string LastName,
+    string? Bio,
     string Password,
     bool ReceiveOffers
 );
 
 public record LoginUserRequest(string Identifier, string Password);
+
+public record UpdateProfileRequest(
+    int? Id,
+    string? Email,
+    string FirstName,
+    string? MiddleName,
+    string LastName,
+    string Country,
+    string? Dob,
+    string? DobDay,
+    string? DobMonth,
+    string? DobYear,
+    string? Bio,
+    bool? ReceiveOffers
+);
+
+public record ChangePasswordRequest(
+    int? Id,
+    string? Email,
+    string CurrentPassword,
+    string NewPassword
+);
+
 public record ResetPasswordRequest(string Identifier, string NewPassword);

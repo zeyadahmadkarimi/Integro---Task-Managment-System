@@ -13,6 +13,7 @@ public class AppUser
     public string FirstName { get; set; } = string.Empty;
     public string? MiddleName { get; set; }
     public string LastName { get; set; } = string.Empty;
+    public string? Bio { get; set; }
     public string PasswordHash { get; set; } = string.Empty;
     public bool ReceiveOffers { get; set; } = true;
     public long CreatedAt { get; set; }
