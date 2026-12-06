@@ -383,8 +383,8 @@
 
   .listBoxTall {
     height: 554px;
-    min-height: 760px;
-    max-height: 760px;
+    min-height: 710px;
+    max-height: 710px;
     padding: 8px;
     overflow: hidden;
   }
