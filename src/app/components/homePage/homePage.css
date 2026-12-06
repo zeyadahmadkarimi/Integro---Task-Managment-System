@@ -620,6 +620,13 @@
     display: table-row;
   }
 
+  .homeContainer .todaysCard .tableBox .dataTable th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f9fafb;
+  }
+
   .homeContainer .todaysCard .tableBox .dataTable th.colDesc,
   .homeContainer .todaysCard .tableBox .dataTable td.taskDescCell {
     display: table-cell;
@@ -826,4 +833,8 @@
 :host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteTextBox,
 :host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove:hover {
   color: #e5e7eb;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .tableBox .dataTable th {
+  background: #262b33;
 }
