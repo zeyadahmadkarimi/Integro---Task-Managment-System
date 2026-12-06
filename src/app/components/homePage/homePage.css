@@ -586,8 +586,8 @@
   .homeContainer .todaysCard .tableBox {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    display: block;
+    overflow: auto;
     scrollbar-width: none;
   }
 
@@ -596,14 +596,34 @@
   }
 
   .homeContainer .todaysCard .tableBox .todaysTable {
-    min-width: 560px;
-    height: 100%;
+    display: table;
+    width: max-content;
+    min-width: 690px;
+    height: auto;
+    flex: none;
+  }
+
+  .homeContainer .todaysCard .tableBox .todaysTable thead,
+  .homeContainer .todaysCard .tableBox .todaysTable tbody,
+  .homeContainer .todaysCard .tableBox .todaysTable tbody tr {
+    display: table-row-group;
+    width: auto;
+    table-layout: auto;
+    overflow: visible;
+  }
+
+  .homeContainer .todaysCard .tableBox .todaysTable thead {
+    display: table-header-group;
+  }
+
+  .homeContainer .todaysCard .tableBox .todaysTable tbody tr {
+    display: table-row;
   }
 
   .homeContainer .todaysCard .tableBox .dataTable th.colDesc,
   .homeContainer .todaysCard .tableBox .dataTable td.taskDescCell {
     display: table-cell;
-    width: 210px;
+    width: 250px;
   }
 
   .homeContainer .todaysCard .tableBox .dataTable td.taskTitleCell,
@@ -616,7 +636,7 @@
   }
 
   .homeContainer .todaysCard .tableBox .dataTable td.taskTitleCell {
-    width: 170px;
+    width: 185px;
   }
 
   .homeContainer .summaryGrid {
