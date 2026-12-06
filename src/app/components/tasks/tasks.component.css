@@ -187,10 +187,12 @@
   display: flex;
   align-items: center;
   width: 100%;
+  cursor: pointer;
 }
 
 .date-picker-box input[type='text'] {
   padding-right: 34px;
+  cursor: pointer;
 }
 
 .date-cal-btn {
@@ -208,6 +210,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  z-index: 2;
 }
 
 .date-cal-btn:hover {
@@ -215,16 +218,25 @@
   color: #111827;
 }
 
-.hidden-date-picker {
+.native-date-overlay {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
   border: 0;
   padding: 0;
+  z-index: 1;
+}
+
+.native-date-overlay::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .button-right {

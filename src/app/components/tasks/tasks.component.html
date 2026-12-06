@@ -66,30 +66,29 @@
 
           <div class="input-group">
             <label for="taskDueDate">Due Date</label>
-            <div class="date-picker-box">
+            <div class="date-picker-box" (click)="openDueDatePicker(hiddenDatePicker)">
               <input
                 id="taskDueDate"
                 name="taskDueDate"
                 type="text"
-                inputmode="numeric"
-                maxlength="10"
-                [(ngModel)]="taskDueDateDisplay"
-                (ngModelChange)="onDueDateInputChange($event)"
+                readonly
+                [value]="taskDueDateDisplay"
                 placeholder="DD-MM-YYYY"
                 autocomplete="off"
+                (keydown)="onDueDateKeydown($event, hiddenDatePicker)"
               />
               <button
                 type="button"
                 class="date-cal-btn"
                 aria-label="Open calendar"
-                (click)="openDueDatePicker(hiddenDatePicker)"
+                (click)="$event.stopPropagation(); openDueDatePicker(hiddenDatePicker)"
               >
                 <i class="bi bi-calendar3" aria-hidden="true"></i>
               </button>
               <input
                 #hiddenDatePicker
                 type="date"
-                class="hidden-date-picker"
+                class="native-date-overlay"
                 tabindex="-1"
                 aria-hidden="true"
                 [min]="minDueDate"

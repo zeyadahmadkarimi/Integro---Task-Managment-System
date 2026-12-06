@@ -69,62 +69,31 @@ export class TasksComponent implements OnInit, OnDestroy {
     }
   }
 
+  onDueDateKeydown(event: KeyboardEvent, picker: HTMLInputElement): void {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.openDueDatePicker(picker);
+    }
+  }
+
   onCalendarDatePicked(isoDate: string): void {
     if (!isoDate) {
       this.taskDueDate = '';
       this.taskDueDateDisplay = '';
+      this.cdr.detectChanges();
       return;
     }
 
     const clampedIso = isoDate < this.minDueDate ? this.minDueDate : isoDate;
     this.taskDueDate = clampedIso;
     this.taskDueDateDisplay = this.formatIsoToDdMmYyyy(clampedIso);
-  }
-
-  onDueDateInputChange(rawValue: string): void {
-    const digits = (rawValue || '').replace(/\D/g, '').slice(0, 8);
-    let formatted = digits;
-
-    if (digits.length > 4) {
-      formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
-    } else if (digits.length > 2) {
-      formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
-    }
-
-    this.taskDueDateDisplay = formatted;
-
-    if (digits.length === 8) {
-      const dd = Number(digits.slice(0, 2));
-      const mm = Number(digits.slice(2, 4));
-      const yyyy = Number(digits.slice(4, 8));
-      const candidateIso = `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
-
-      if (this.isValidCalendarDate(dd, mm, yyyy) && candidateIso >= this.minDueDate) {
-        this.taskDueDate = candidateIso;
-      } else {
-        this.taskDueDate = '';
-      }
-    } else {
-      this.taskDueDate = '';
-    }
+    this.cdr.detectChanges();
   }
 
   private formatIsoToDdMmYyyy(isoDate: string): string {
     const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!match) return '';
     return `${match[3]}-${match[2]}-${match[1]}`;
-  }
-
-  private isValidCalendarDate(day: number, month: number, year: number): boolean {
-    if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
-      return false;
-    }
-    const dateObj = new Date(year, month - 1, day);
-    return (
-      dateObj.getFullYear() === year &&
-      dateObj.getMonth() === month - 1 &&
-      dateObj.getDate() === day
-    );
   }
 
   ngOnInit(): void {
