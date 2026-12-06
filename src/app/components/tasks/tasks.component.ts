@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 
 type TaskStatus = 'Pending' | 'Working' | 'Completed';
 
@@ -48,7 +49,8 @@ export class TasksComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private taskService: TaskService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private themeService: ThemeService
   ) {}
 
   get minDueDate(): string {
@@ -97,6 +99,9 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.route.queryParams.subscribe((params) => {
       if (typeof params['q'] === 'string') {
         this.searchText = params['q'];

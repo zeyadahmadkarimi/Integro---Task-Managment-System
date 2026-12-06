@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { ThemeService } from '../../services/theme.service';
 
 type AuthView = 'login' | 'forgot' | 'register';
 type OtpFlow = 'register' | 'forgot';
@@ -98,10 +99,12 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private http: HttpClient,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
+    this.themeService.setLightMode();
     this.generateCaptcha();
     this.generateForgotCaptcha();
   }
@@ -339,6 +342,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (user) => {
           this.isSubmitting = false;
+          this.themeService.setLightMode();
           this.saveSession(user);
           this.router.navigate(['/homePage']);
         },

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ThemeService } from '../../services/theme.service';
 
 interface GuideItem {
   stepNumber: string;
@@ -27,7 +28,7 @@ interface HelpSection {
   templateUrl: './helpCenter.html',
   styleUrl: './helpCenter.css'
 })
-export class HelpCenter {
+export class HelpCenter implements OnInit {
   selectedSectionId = 'user-guide';
 
   helpSections: HelpSection[] = [
@@ -184,11 +185,22 @@ export class HelpCenter {
     }
   ];
 
+  constructor(private themeService: ThemeService) {}
+
+  ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
+  }
+
   get activeSection(): HelpSection {
     return this.helpSections.find((section) => section.id === this.selectedSectionId) || this.helpSections[0];
   }
 
   selectSection(sectionId: string): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.selectedSectionId = sectionId;
   }
 }

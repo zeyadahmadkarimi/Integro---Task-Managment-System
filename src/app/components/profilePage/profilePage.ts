@@ -4,6 +4,7 @@ import {
   TaskService,
   UpdateUserProfilePayload
 } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 
 /* ==========================================================================
 1. Types & Interfaces
@@ -114,10 +115,14 @@ export class ProfileComponent implements OnInit {
 
   constructor(
     private taskService: TaskService,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.fetchLoggedInUserProfile();
   }
 

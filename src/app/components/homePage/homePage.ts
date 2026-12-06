@@ -9,6 +9,7 @@ import {
 import { Router } from '@angular/router';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
 import { NoteService, QuickNoteItem } from '../../services/note.service';
+import { ThemeService } from '../../services/theme.service';
 
 /* ==========================================================================
 1. Types & Interfaces
@@ -68,13 +69,17 @@ export class HomeComponent implements OnInit, OnDestroy {
     private router: Router,
     private taskService: TaskService,
     private noteService: NoteService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private themeService: ThemeService
   ) {}
 
   /* ------------------------------------------------------------------------
      2.2 Lifecycle Hooks
      ------------------------------------------------------------------------ */
   ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.todayIso = this.getTodayIso();
     this.fetchTasks();
     this.loadNotes();

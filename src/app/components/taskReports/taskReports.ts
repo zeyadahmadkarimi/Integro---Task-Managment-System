@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 
 /* ==========================================================================
 1. Types & Interfaces
@@ -41,10 +42,14 @@ export class TaskReportsComponent implements OnInit {
 
   constructor(
     private taskService: TaskService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.fetchReportTasks();
   }
 

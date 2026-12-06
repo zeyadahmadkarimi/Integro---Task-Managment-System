@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 
 /* ==========================================================================
 1. Types & Interfaces
@@ -62,10 +63,14 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
   constructor(
     private taskService: TaskService,
     private cdr: ChangeDetectorRef,
-    private elementRef: ElementRef<HTMLElement>
+    private elementRef: ElementRef<HTMLElement>,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
+    if (!this.themeService.isDarkMode()) {
+      this.themeService.setLightMode();
+    }
     this.fetchCompletedTasks();
   }
 

@@ -1,16 +1,11 @@
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  Output,
-  SimpleChanges
-} from '@angular/core';
+  Component, EventEmitter, Inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges
+} 
+from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { ThemeService } from '../../services/theme.service';
 
 interface ActiveUserSession {
   id?: number;
@@ -49,16 +44,20 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
     { label: 'Profile', icon: 'bi-person-circle', route: '/profilePage' }
   ];
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    @Inject(ThemeService) private themeService: ThemeService
+  ) {}
 
   ngOnInit(): void {
-    this.isDarkMode = localStorage.getItem('darkMode') === 'true';
-    document.body.classList.toggle('dark-mode', this.isDarkMode);
+    this.themeService.setLightMode();
+    this.isDarkMode = this.themeService.isDarkMode();
     this.loadLoggedInUserName();
 
     this.routerSub = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(() => {
+        this.isDarkMode = this.themeService.isDarkMode();
         this.loadLoggedInUserName();
       });
   }
@@ -104,9 +103,8 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   toggleDarkMode(): void {
-    this.isDarkMode = !this.isDarkMode;
-    localStorage.setItem('darkMode', String(this.isDarkMode));
-    document.body.classList.toggle('dark-mode', this.isDarkMode);
+    this.themeService.toggleTheme();
+    this.isDarkMode = this.themeService.isDarkMode();
   }
 
   onToggleSidebar(): void {
@@ -114,6 +112,8 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onLogout(): void {
+    this.themeService.resetOnLogout();
+    this.isDarkMode = false;
     this.username = '';
 
     try {

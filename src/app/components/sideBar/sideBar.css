@@ -67,30 +67,9 @@
   flex-shrink: 0;
 }
 
-/* Dark Mode (Light-Black & Grey) */
-:host-context(body.dark-mode) .left-sidebar {
-  background-color: #1a1d24;
-  border-right-color: #323741;
-}
-
-:host-context(body.dark-mode) .sidebar-link {
-  color: #d1d5db;
-}
-
-:host-context(body.dark-mode) .sidebar-link:hover {
-  background-color: #282d36;
-  color: #f3f4f6;
-}
-
-:host-context(body.dark-mode) .sidebar-link.active-link {
-  background-color: #262b33;
-  border-left: none;
-  color: #93c5fd;
-}
-
 @media (max-width: 820px) {
   .left-sidebar,
   .left-sidebar.mobile-open {
-    display: none !important;
+    display: none;
   }
 }
