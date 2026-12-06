@@ -672,6 +672,89 @@
     width: 85px;
   }
 
+  .homeContainer .queueCard {
+    height: 320px;
+    overflow: hidden;
+  }
+
+  .homeContainer .queueCard .tableBox {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: block;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  .homeContainer .queueCard .tableBox::-webkit-scrollbar {
+    display: none;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable {
+    display: table;
+    width: max-content;
+    min-width: 460px;
+    height: auto;
+    flex: none;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable thead,
+  .homeContainer .queueCard .tableBox .queueTable tbody,
+  .homeContainer .queueCard .tableBox .queueTable tbody tr {
+    display: table-row-group;
+    width: auto;
+    table-layout: auto;
+    overflow: visible;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable thead {
+    display: table-header-group;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable tbody tr {
+    display: table-row;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable th,
+  .homeContainer .queueCard .tableBox .queueTable td {
+    padding: 8px 7px;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f9fafb;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable th.colSno,
+  .homeContainer .queueCard .tableBox .queueTable td.colSno {
+    width: 44px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable td.taskTitleCell {
+    width: 195px;
+    text-align: left;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable th.colQueueDate,
+  .homeContainer .queueCard .tableBox .queueTable td.colQueueDate {
+    width: 112px;
+    padding-left: 6px;
+    padding-right: 8px;
+  }
+
+  .homeContainer .queueCard .tableBox .queueTable th.colQueueStatus,
+  .homeContainer .queueCard .tableBox .queueTable td.colQueueStatus {
+    width: 85px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
   .homeContainer .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -861,6 +944,7 @@
   color: #e5e7eb;
 }
 
-:host-context(body.dark-mode) .homeContainer .todaysCard .tableBox .dataTable th {
+:host-context(body.dark-mode) .homeContainer .todaysCard .tableBox .dataTable th,
+:host-context(body.dark-mode) .homeContainer .queueCard .tableBox .dataTable th {
   background: #262b33;
 }
