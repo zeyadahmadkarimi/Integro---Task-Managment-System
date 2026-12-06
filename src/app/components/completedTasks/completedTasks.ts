@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ApiTaskItem, TaskService } from '../../services/task.service';
 
 /* ==========================================================================
@@ -47,6 +47,7 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
 
   sortBy: SortOption = 'recent';
   searchText = '';
+  showSortMenu = false;
   selectedTaskIds: number[] = [];
   isLoading = false;
   errorMessage = '';
@@ -59,7 +60,8 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
 
   constructor(
     private taskService: TaskService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private elementRef: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
@@ -68,6 +70,17 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearPopupTimer();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.showSortMenu) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target && !this.elementRef.nativeElement.contains(target)) {
+      this.showSortMenu = false;
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -153,6 +166,18 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   onSortChange(event: Event): void {
     (event.target as HTMLSelectElement).blur();
+  }
+
+  toggleSortMenu(event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.showSortMenu = !this.showSortMenu;
+  }
+
+  selectSortOption(option: SortOption): void {
+    this.sortBy = option;
+    this.showSortMenu = false;
   }
 
   onInputBlur(event: Event): void {

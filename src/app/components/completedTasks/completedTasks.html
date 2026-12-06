@@ -33,7 +33,7 @@
     </div>
   </div>
 
-  <!-- Completed Tasks Table -->
+  <!-- Completed Tasks Card & List -->
   <div class="classicBox listBoxTall">
     <div class="boxHeaderFlex">
       <div class="boxTitleInline">
@@ -47,7 +47,7 @@
       <div class="toolbarRight">
         <button
           type="button"
-          class="btnTrashIcon"
+          class="btnTrashIcon desktopTrashIcon"
           [disabled]="selectedTaskIds.length === 0"
           (click)="deleteSelected()"
           [title]="selectedTaskIds.length > 0 ? 'Delete Selected Tasks' : 'Select tasks to delete'"
@@ -60,7 +60,7 @@
           aria-label="Sort tasks"
           [(ngModel)]="sortBy"
           (change)="onSortChange($event)"
-          class="toolSelect"
+          class="toolSelect desktopToolSelect"
         >
           <option value="recent">Latest First</option>
           <option value="oldest">Oldest First</option>
@@ -73,13 +73,100 @@
           (keydown.enter)="onInputBlur($event)"
           (keydown.escape)="onInputBlur($event)"
           placeholder="Search task..."
-          class="toolSearch"
+          class="toolSearch desktopToolSearch"
           aria-label="Search task"
         />
+
+        <!-- Mobile Search + Sort Popover (<= 768px) -->
+        <div class="mobileSearchFilterBar">
+          <div class="mobileSearchWrap">
+            <i class="bi bi-search mobileSearchIcon" aria-hidden="true"></i>
+            <input
+              type="text"
+              [(ngModel)]="searchText"
+              (keydown.enter)="onInputBlur($event)"
+              (keydown.escape)="onInputBlur($event)"
+              placeholder="Search"
+              class="mobileSearchInput"
+              aria-label="Search task"
+            />
+          </div>
+
+          <div class="sortPopoverWrap">
+            <button
+              type="button"
+              class="toolIconBtn"
+              [class.is-open]="showSortMenu"
+              [class.is-sorted]="sortBy !== 'recent'"
+              title="Sort tasks"
+              aria-label="Sort completed tasks"
+              [attr.aria-expanded]="showSortMenu"
+              (click)="toggleSortMenu($event)"
+            >
+              <i class="bi bi-sliders" aria-hidden="true"></i>
+            </button>
+
+            <div *ngIf="showSortMenu" class="sortPopoverMenu" role="menu">
+              <button
+                type="button"
+                class="sortMenuOption"
+                [class.is-selected]="sortBy === 'recent'"
+                (click)="selectSortOption('recent')"
+              >
+                <span>Latest First</span>
+                <i *ngIf="sortBy === 'recent'" class="bi bi-check2" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="sortMenuOption"
+                [class.is-selected]="sortBy === 'oldest'"
+                (click)="selectSortOption('oldest')"
+              >
+                <span>Oldest First</span>
+                <i *ngIf="sortBy === 'oldest'" class="bi bi-check2" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="sortMenuOption"
+                [class.is-selected]="sortBy === 'title'"
+                (click)="selectSortOption('title')"
+              >
+                <span>Title (A - Z)</span>
+                <i *ngIf="sortBy === 'title'" class="bi bi-check2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="tableScroll">
+    <!-- Mobile Select-All Bar + Right-Side Delete Action (<= 768px) -->
+    <div *ngIf="!isLoading && !errorMessage && filteredCompletedTasks.length > 0" class="mobileSelectBar">
+      <label class="mobileSelectLabel">
+        <input
+          type="checkbox"
+          class="rowCheck"
+          [checked]="filteredCompletedTasks.length > 0 && allVisibleSelected"
+          (change)="toggleSelectAll($event)"
+          aria-label="Select all visible tasks"
+        />
+        <span>Select All</span>
+      </label>
+
+      <button
+        *ngIf="selectedTaskIds.length > 0"
+        type="button"
+        class="btnTrashIcon mobileTrashIcon"
+        (click)="deleteSelected()"
+        title="Delete Selected Tasks"
+        aria-label="Delete selected tasks"
+      >
+        <i class="bi bi-trash3" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="tableScroll desktopTableScroll">
       <table class="dataTable">
         <thead>
           <tr>
@@ -139,6 +226,49 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Mobile Stacked Cards (<= 768px) -->
+    <div class="mobileCompletedCards">
+      <div *ngIf="isLoading" class="mobileEmptyState">
+        <span>Loading completed tasks...</span>
+      </div>
+
+      <div *ngIf="!isLoading && errorMessage" class="mobileEmptyState">
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && filteredCompletedTasks.length === 0" class="mobileEmptyState">
+        <i class="bi bi-check2-square mobileEmptyIcon" aria-hidden="true"></i>
+        <span>No tasks in this list.</span>
+      </div>
+
+      <div
+        *ngFor="let task of filteredCompletedTasks; let rowIndex = index"
+        class="mobileTaskCard"
+        [class.is-selected]="isSelected(task.taskId)"
+      >
+        <div class="mobileCardHeader">
+          <input
+            type="checkbox"
+            class="rowCheck"
+            [checked]="isSelected(task.taskId)"
+            (change)="toggleRowSelection(task.taskId)"
+            [attr.aria-label]="'Select ' + task.taskTitle"
+          />
+          <span class="mobileCardIndex">{{ rowIndex + 1 }}.</span>
+          <span class="mobileCardTitle">{{ task.taskTitle }}</span>
+        </div>
+
+        <div class="mobileCardMeta">
+          <span class="mobileCardDateLabel">Completed On:</span>
+          <span class="mobileCardDate">{{ formatDdMmYyyy(task.completedDate) }}</span>
+        </div>
+
+        <p class="mobileCardDesc">
+          {{ task.taskDescription || '-' }}
+        </p>
+      </div>
     </div>
   </div>
 </div>
