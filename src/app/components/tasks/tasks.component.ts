@@ -42,13 +42,6 @@ export class TasksComponent implements OnInit, OnDestroy {
   popupData: TaskPopupInfo | null = null;
   private popupTimerId: ReturnType<typeof setTimeout> | null = null;
 
-  formattedToday = new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-
   tasks: TaskItem[] = [];
 
   constructor(
@@ -56,6 +49,21 @@ export class TasksComponent implements OnInit, OnDestroy {
     private taskService: TaskService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  get minDueDate(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  openDatePicker(input: HTMLInputElement): void {
+    const picker = input as HTMLInputElement & { showPicker?: () => void };
+    if (typeof picker.showPicker === 'function') {
+      picker.showPicker();
+    }
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {

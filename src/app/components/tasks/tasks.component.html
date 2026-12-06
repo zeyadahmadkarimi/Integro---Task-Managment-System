@@ -1,7 +1,6 @@
 <div class="tasks-page">
   <div class="page-header">
-    <h2 class="page-title">Tasks</h2>
-    <span class="page-date">{{ formattedToday }}</span>
+    <h2 class="page-title">Create Task</h2>
   </div>
 
   <!-- Simple Classic Popup -->
@@ -42,8 +41,8 @@
     <div class="box-title">{{ editingTaskId !== null ? 'Edit Task' : 'Add New Task' }}</div>
 
     <form (ngSubmit)="saveTask()" novalidate>
-      <div class="row-three">
-        <div class="input-group">
+      <div class="form-grid">
+        <div class="input-group title-group">
           <label for="taskTitle">Task Title</label>
           <input
             id="taskTitle"
@@ -55,32 +54,40 @@
           />
         </div>
 
-        <div class="input-group">
-          <label for="taskStatus">Status</label>
-          <select id="taskStatus" name="taskStatus" [(ngModel)]="taskStatus">
-            <option value="Pending">Pending</option>
-            <option value="Working">Working</option>
-            <option value="Completed">Completed</option>
-          </select>
-        </div>
+        <div class="meta-row">
+          <div class="input-group">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus" name="taskStatus" [(ngModel)]="taskStatus">
+              <option value="Pending">Pending</option>
+              <option value="Working">Working</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
 
-        <div class="input-group">
-          <label for="taskDueDate">Due Date</label>
-          <input
-            id="taskDueDate"
-            name="taskDueDate"
-            type="date"
-            [(ngModel)]="taskDueDate"
-          />
+          <div class="input-group">
+            <label for="taskDueDate">Due Date</label>
+            <div class="date-input-wrap" [class.has-value]="!!taskDueDate">
+              <input
+                #dueDateInput
+                id="taskDueDate"
+                name="taskDueDate"
+                type="date"
+                [min]="minDueDate"
+                [(ngModel)]="taskDueDate"
+                (click)="openDatePicker(dueDateInput)"
+              />
+              <span class="date-placeholder" *ngIf="!taskDueDate" aria-hidden="true">dd-mm-YYYY</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="input-group">
+      <div class="input-group desc-group">
         <label for="taskDescription">Description</label>
         <textarea
           id="taskDescription"
           name="taskDescription"
-          rows="2"
+          class="desc-textarea"
           [(ngModel)]="taskDescription"
           placeholder="Short note or details..."
         ></textarea>

@@ -6,7 +6,7 @@
 .page-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid #cbd5e1;
@@ -17,11 +17,6 @@
   font-size: 20px;
   font-weight: 700;
   color: #111827;
-}
-
-.page-date {
-  font-size: 13px;
-  color: #4b5563;
 }
 
 /* Simple Classic Popup */
@@ -133,14 +128,19 @@
   border-radius: 2px;
 }
 
-.row-three {
+.form-grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 12px;
 }
 
+.meta-row {
+  display: contents;
+}
+
 .input-group {
   margin-bottom: 11px;
+  min-width: 0;
 }
 
 .input-group label {
@@ -170,11 +170,40 @@
   height: 34px;
 }
 
+.desc-textarea {
+  height: 76px;
+  resize: vertical;
+}
+
 .input-group input:focus,
 .input-group select:focus,
 .input-group textarea:focus {
   outline: none;
   border-color: #1d4ed8;
+}
+
+.date-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.date-input-wrap:not(.has-value) input[type='date'] {
+  color: transparent;
+}
+
+.date-input-wrap:not(.has-value) input[type='date']::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.date-placeholder {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #9ca3af;
+  pointer-events: none;
+  line-height: 1;
 }
 
 .button-right {
@@ -328,10 +357,6 @@
 }
 
 @media (max-width: 768px) {
-  .page-date {
-    font-size: 14px;
-  }
-
   .box-title,
   .box-title-inline {
     font-size: 16px;
@@ -342,9 +367,15 @@
     padding: 2px 8px;
   }
 
-  .row-three {
+  .form-grid {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .meta-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .input-group label {
@@ -358,7 +389,13 @@
     font-size: 14.5px;
   }
 
-  .input-group textarea {
+  .date-placeholder {
+    font-size: 14.5px;
+  }
+
+  .desc-textarea {
+    height: 230px;
+    resize: none;
     font-size: 14.5px;
   }
 
@@ -434,12 +471,12 @@
   color: #f3f4f6;
 }
 
-:host-context(body.dark-mode) .page-date,
 :host-context(body.dark-mode) .input-group label,
 :host-context(body.dark-mode) .desc-col,
 :host-context(body.dark-mode) .empty-msg,
 :host-context(body.dark-mode) .popup-close,
-:host-context(body.dark-mode) .popup-key {
+:host-context(body.dark-mode) .popup-key,
+:host-context(body.dark-mode) .date-placeholder {
   color: #9ca3af;
 }
 
