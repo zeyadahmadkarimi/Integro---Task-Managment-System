@@ -50,14 +50,18 @@ body.dark-mode textarea::placeholder {
 }
 
 @media (max-width: 820px) {
-  .portal-shell {
-    min-height: 100vh;
-    box-sizing: border-box;
+  html {
+    scroll-padding-top: 72px;
+    scroll-padding-bottom: 76px;
   }
 
-  .main-content-area {
-    padding-top: 72px;
-    padding-bottom: 76px;
-    box-sizing: border-box;
+  .portal-shell,
+  .portal-body,
+  .main-content-area,
+  .content-wrapper,
+  .page-container {
+    padding-top: 72px !important;
+    padding-bottom: 76px !important;
+    box-sizing: border-box !important;
   }
 }
