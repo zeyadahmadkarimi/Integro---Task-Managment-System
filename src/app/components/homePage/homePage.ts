@@ -282,7 +282,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   get filteredPendingTasks(): HomeTaskItem[] {
     return this.tasks
-      .filter((taskItem) => taskItem.status === 'Pending' && taskItem.dueDate !== this.todayIso)
+      .filter((taskItem) => taskItem.status === 'Pending')
       .sort((firstTask, secondTask) => this.sortByDueDate(firstTask, secondTask));
   }
 
