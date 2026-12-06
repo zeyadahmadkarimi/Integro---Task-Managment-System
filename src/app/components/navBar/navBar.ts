@@ -19,6 +19,13 @@ interface ActiveUserSession {
   lastName?: string;
 }
 
+interface MobileNavItem {
+  label: string;
+  icon: string;
+  route: string;
+  exact?: boolean;
+}
+
 @Component({
   selector: 'app-navbar',
   standalone: false,
@@ -33,6 +40,14 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
 
   isDarkMode = false;
   private routerSub: Subscription | null = null;
+
+  readonly mobileNavItems: MobileNavItem[] = [
+    { label: 'Home', icon: 'bi-house-door', route: '/homePage', exact: true },
+    { label: 'Tasks', icon: 'bi-list-check', route: '/tasks' },
+    { label: 'Pending', icon: 'bi-hourglass-split', route: '/pendingTasks' },
+    { label: 'Reports', icon: 'bi-bar-chart-line', route: '/taskReports' },
+    { label: 'Profile', icon: 'bi-person-circle', route: '/profilePage' }
+  ];
 
   constructor(private router: Router) {}
 

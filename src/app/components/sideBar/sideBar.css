@@ -89,32 +89,8 @@
 }
 
 @media (max-width: 820px) {
-  .left-sidebar {
-    display: none;
-  }
-
+  .left-sidebar,
   .left-sidebar.mobile-open {
-    display: flex;
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 200px;
-    height: 100vh;
-    padding: 14px 10px;
-    overflow-y: auto;
-    z-index: 150;
-  }
-
-  .left-sidebar.mobile-open .nav-label {
-    display: inline;
-  }
-
-  .left-sidebar.mobile-open .sidebar-link {
-    height: 39px;
-    justify-content: flex-start;
-    padding: 0 12px;
-    gap: 10px;
-    border-left: none;
+    display: none !important;
   }
 }

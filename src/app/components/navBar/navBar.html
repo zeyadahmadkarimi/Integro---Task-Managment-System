@@ -46,3 +46,16 @@
     </button>
   </div>
 </header>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+  <a
+    *ngFor="let item of mobileNavItems"
+    [routerLink]="item.route"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+    class="mobile-nav-item"
+  >
+    <i class="bi mobile-nav-icon" [ngClass]="item.icon" aria-hidden="true"></i>
+    <span class="mobile-nav-label">{{ item.label }}</span>
+  </a>
+</nav>
