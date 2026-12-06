@@ -48,3 +48,16 @@ body.dark-mode input::placeholder,
 body.dark-mode textarea::placeholder {
   color: #9ca3af;
 }
+
+@media (max-width: 820px) {
+  .portal-shell {
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  .main-content-area {
+    padding-top: 72px;
+    padding-bottom: 76px;
+    box-sizing: border-box;
+  }
+}
