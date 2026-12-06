@@ -1,5 +1,5 @@
 <div class="login-wrapper">
-  <!-- ==================== CLASSIC ALERT POPUP (MATCHING REFERENCE) ==================== -->
+  <!-- ==================== CLASSIC ALERT POPUP (NO BLUR) ==================== -->
   <div
     *ngIf="errorMessage || (infoMessage && !(activeView === 'register' && registerStep === 2))"
     class="classic-dialog-backdrop"
@@ -47,7 +47,13 @@
         </div>
 
         <p class="classic-dialog-text">
-          {{ errorMessage || infoMessage }}
+          {{
+            errorMessage
+              ? (errorMessage === 'Invalid credentials. Please check email/mobile and password.'
+                  ? 'Invalid Username or Password.'
+                  : errorMessage)
+              : infoMessage
+          }}
         </p>
 
         <div class="classic-dialog-actions">

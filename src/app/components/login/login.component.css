@@ -24,7 +24,7 @@
 
 .classic-dialog-box {
   width: 100%;
-  max-width: 336px;
+  max-width: 343px;
   background-color: #ffffff;
   border: 1px solid #94a3b8;
   border-radius: 3px;
@@ -35,7 +35,7 @@
 
 .classic-dialog-header {
   padding: 11px 16px;
-  background-color: #1e3a8a;
+  background-color: #1d4ed8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +43,7 @@
 }
 
 .classic-dialog-box.is-error .classic-dialog-header {
-  background-color: #9e1b24;
+  background-color: #1e3a8a;
 }
 
 .classic-dialog-title {
@@ -94,9 +94,9 @@
   min-width: 84px;
   height: 36px;
   padding: 0 22px;
-  background-color: #1543a6;
+  background-color: #1d4ed8;
   color: #ffffff;
-  border: 1px solid #1543a6;
+  border: 1px solid #1d4ed8;
   border-radius: 3px;
   font-family: inherit;
   font-size: 13.5px;
@@ -106,8 +106,8 @@
 }
 
 .classic-dialog-btn:hover {
-  background-color: #103585;
-  border-color: #103585;
+  background-color: #1e40af;
+  border-color: #1e40af;
 }
 
 .auth-split-shell {
