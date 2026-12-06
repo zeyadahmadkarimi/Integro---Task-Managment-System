@@ -412,7 +412,7 @@
   }
 
   .taskListBox {
-    height: auto;
+    /* height: auto; */
     min-height: 360px;
     max-height: calc(100dvh - 140px);
     padding: 12px;
