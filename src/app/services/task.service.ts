@@ -6,6 +6,7 @@ export type ApiTaskStatus = 'Pending' | 'Working' | 'Completed';
 
 export interface ApiTaskItem {
   id: number;
+  userId?: number;
   title: string;
   description: string;
   assignedDate: string;
@@ -16,6 +17,7 @@ export interface ApiTaskItem {
 }
 
 export interface CreateApiTaskPayload {
+  userId?: number;
   title: string;
   description?: string;
   assignedDate?: string;
@@ -24,6 +26,7 @@ export interface CreateApiTaskPayload {
 }
 
 export interface UpdateApiTaskPayload {
+  userId?: number;
   title: string;
   description?: string;
   assignedDate?: string;
@@ -32,6 +35,7 @@ export interface UpdateApiTaskPayload {
 }
 
 export interface TaskQueryFilter {
+  userId?: number;
   fromDate?: string;
   toDate?: string;
   status?: string;
@@ -91,22 +95,53 @@ export interface ChangeUserPasswordPayload {
 export class TaskService {
   private readonly apiBaseUrl = 'https://integrotaskapi.onrender.com/api/tasks';
   private readonly authApiUrl = 'https://integrotaskapi.onrender.com/api/auth';
+  private readonly sessionStorageKey = 'integro_active_user';
 
   constructor(private http: HttpClient) {}
 
-  getTasks(filter?: TaskQueryFilter): Observable<ApiTaskItem[]> {
+  private resolveUserId(explicitUserId?: number | null): number {
+    if (explicitUserId && explicitUserId > 0) {
+      return explicitUserId;
+    }
+
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  getTasks(filter?: TaskQueryFilter | number): Observable<ApiTaskItem[]> {
+    const resolvedFilter: TaskQueryFilter =
+      typeof filter === 'number' ? { userId: filter } : { ...(filter || {}) };
+    const userId = this.resolveUserId(resolvedFilter.userId);
+
     let params = new HttpParams();
-    if (filter?.fromDate) params = params.set('fromDate', filter.fromDate);
-    if (filter?.toDate) params = params.set('toDate', filter.toDate);
-    if (filter?.status && filter.status !== 'all') params = params.set('status', filter.status);
-    if (filter?.search?.trim()) params = params.set('search', filter.search.trim());
-    if (filter?.sortBy) params = params.set('sortBy', filter.sortBy);
+    if (userId > 0) params = params.set('userId', String(userId));
+    if (resolvedFilter.fromDate) params = params.set('fromDate', resolvedFilter.fromDate);
+    if (resolvedFilter.toDate) params = params.set('toDate', resolvedFilter.toDate);
+    if (resolvedFilter.status && resolvedFilter.status !== 'all') {
+      params = params.set('status', resolvedFilter.status);
+    }
+    if (resolvedFilter.search?.trim()) params = params.set('search', resolvedFilter.search.trim());
+    if (resolvedFilter.sortBy) params = params.set('sortBy', resolvedFilter.sortBy);
 
     return this.http.get<ApiTaskItem[]>(this.apiBaseUrl, { params });
   }
 
-  getCompletedTasks(search?: string, sortBy = 'recent'): Observable<ApiTaskItem[]> {
+  getCompletedTasks(
+    search?: string,
+    sortBy = 'recent',
+    userId?: number | null
+  ): Observable<ApiTaskItem[]> {
+    const resolvedUserId = this.resolveUserId(userId);
     let params = new HttpParams().set('sortBy', sortBy);
+    if (resolvedUserId > 0) params = params.set('userId', String(resolvedUserId));
     if (search?.trim()) {
       params = params.set('search', search.trim());
     }
@@ -114,27 +149,61 @@ export class TaskService {
   }
 
   createTask(payload: CreateApiTaskPayload): Observable<ApiTaskItem> {
-    return this.http.post<ApiTaskItem>(this.apiBaseUrl, payload);
+    const userId = this.resolveUserId(payload.userId);
+    return this.http.post<ApiTaskItem>(this.apiBaseUrl, {
+      ...payload,
+      userId
+    });
   }
 
   updateTask(id: number, payload: UpdateApiTaskPayload): Observable<ApiTaskItem> {
-    return this.http.put<ApiTaskItem>(`${this.apiBaseUrl}/${id}`, payload);
+    const userId = this.resolveUserId(payload.userId);
+    return this.http.put<ApiTaskItem>(`${this.apiBaseUrl}/${id}`, {
+      ...payload,
+      userId
+    });
   }
 
-  updateSingleStatus(id: number, status: ApiTaskStatus): Observable<ApiTaskItem> {
-    return this.http.patch<ApiTaskItem>(`${this.apiBaseUrl}/${id}/status`, { status });
+  updateSingleStatus(
+    id: number,
+    status: ApiTaskStatus,
+    userId?: number | null
+  ): Observable<ApiTaskItem> {
+    const resolvedUserId = this.resolveUserId(userId);
+    return this.http.patch<ApiTaskItem>(`${this.apiBaseUrl}/${id}/status`, {
+      userId: resolvedUserId,
+      status
+    });
   }
 
-  bulkUpdateStatus(taskIds: number[], status: ApiTaskStatus): Observable<void> {
-    return this.http.patch<void>(`${this.apiBaseUrl}/bulk-status`, { taskIds, status });
+  bulkUpdateStatus(
+    taskIds: number[],
+    status: ApiTaskStatus,
+    userId?: number | null
+  ): Observable<void> {
+    const resolvedUserId = this.resolveUserId(userId);
+    return this.http.patch<void>(`${this.apiBaseUrl}/bulk-status`, {
+      userId: resolvedUserId,
+      taskIds,
+      status
+    });
   }
 
-  bulkDeleteTasks(taskIds: number[]): Observable<void> {
-    return this.http.post<void>(`${this.apiBaseUrl}/bulk-delete`, { taskIds });
+  bulkDeleteTasks(taskIds: number[], userId?: number | null): Observable<void> {
+    const resolvedUserId = this.resolveUserId(userId);
+    return this.http.post<void>(`${this.apiBaseUrl}/bulk-delete`, {
+      userId: resolvedUserId,
+      taskIds
+    });
   }
 
-  deleteTask(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiBaseUrl}/${id}`);
+  deleteTask(id: number, userId?: number | null): Observable<void> {
+    const resolvedUserId = this.resolveUserId(userId);
+    const params =
+      resolvedUserId > 0
+        ? new HttpParams().set('userId', String(resolvedUserId))
+        : undefined;
+    return this.http.delete<void>(`${this.apiBaseUrl}/${id}`, { params });
   }
 
   getUserProfile(userId?: number | null, email?: string): Observable<ApiUserProfile> {

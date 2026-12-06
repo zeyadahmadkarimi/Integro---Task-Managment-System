@@ -28,6 +28,8 @@ interface TaskPopupInfo {
   styleUrls: ['./tasks.component.css']
 })
 export class TasksComponent implements OnInit, OnDestroy {
+  private readonly sessionStorageKey = 'integro_active_user';
+
   taskTitle = '';
   taskDescription = '';
   taskStatus: TaskStatus = 'Pending';
@@ -69,8 +71,28 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.clearPopupTimer();
   }
 
+  private get currentUserId(): number {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   loadTasksFromApi(): void {
-    this.taskService.getTasks().subscribe({
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.tasks = [];
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.taskService.getTasks({ userId }).subscribe({
       next: (items: ApiTaskItem[]) => {
         this.tasks = (items || []).map((item) => ({
           id: item.id,
@@ -112,6 +134,18 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   saveTask(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.showPopup(
+        'Session Missing',
+        'Not signed in',
+        this.taskStatus,
+        this.taskDueDate,
+        'Please sign in again to save tasks.'
+      );
+      return;
+    }
+
     const title = this.taskTitle.trim();
     if (!title) {
       this.showPopup(
@@ -131,6 +165,7 @@ export class TasksComponent implements OnInit, OnDestroy {
       const editId = this.editingTaskId;
       this.taskService
         .updateTask(editId, {
+          userId,
           title,
           description,
           status: this.taskStatus,
@@ -175,6 +210,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     this.taskService
       .createTask({
+        userId,
         title,
         description,
         status: this.taskStatus,
@@ -231,9 +267,14 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   quickStatusChange(taskId: number, event: Event): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
     const nextStatus = (event.target as HTMLSelectElement).value as TaskStatus;
 
-    this.taskService.updateSingleStatus(taskId, nextStatus).subscribe({
+    this.taskService.updateSingleStatus(taskId, nextStatus, userId).subscribe({
       next: (updatedApi: ApiTaskItem) => {
         this.tasks = this.tasks.map((t) =>
           t.id === taskId ? { ...t, status: updatedApi.status } : t
@@ -251,9 +292,14 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   deleteTask(taskId: number): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
     const target = this.tasks.find((t) => t.id === taskId);
 
-    this.taskService.deleteTask(taskId).subscribe({
+    this.taskService.deleteTask(taskId, userId).subscribe({
       next: () => {
         this.tasks = this.tasks.filter((t) => t.id !== taskId);
         if (this.editingTaskId === taskId) {

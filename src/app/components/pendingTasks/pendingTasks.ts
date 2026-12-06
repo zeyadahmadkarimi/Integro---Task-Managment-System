@@ -34,6 +34,8 @@ export class PendingTasksComponent implements OnInit {
   /* ------------------------------------------------------------------------
      2.1 Filter, Sort, DB Loading & Task List State
      ------------------------------------------------------------------------ */
+  private readonly sessionStorageKey = 'integro_active_user';
+
   sortBy: SortOption = 'taskTitle';
   searchQuery = '';
   showSortMenu = false;
@@ -51,6 +53,19 @@ export class PendingTasksComponent implements OnInit {
     this.fetchPendingTasks();
   }
 
+  private get currentUserId(): number {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.showSortMenu) {
@@ -66,10 +81,17 @@ export class PendingTasksComponent implements OnInit {
      2.2 API Fetch & Feed Methods
      ------------------------------------------------------------------------ */
   fetchPendingTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.loadPendingTasksFromDb([]);
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.taskService.getTasks().subscribe({
+    this.taskService.getTasks({ userId }).subscribe({
       next: (items: ApiTaskItem[]) => {
         const mapped: DbPendingTask[] = (items || [])
           .filter((item) => item.status === 'Pending')
@@ -198,6 +220,11 @@ export class PendingTasksComponent implements OnInit {
      2.5 Task Actions & Formatting Helpers
      ------------------------------------------------------------------------ */
   completeSelectedTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
     const visibleTaskIds = new Set(
       this.visiblePendingTasks.map((pendingTask) => pendingTask.taskId)
     );
@@ -209,7 +236,7 @@ export class PendingTasksComponent implements OnInit {
       return;
     }
 
-    this.taskService.bulkUpdateStatus(idsToComplete, 'Completed').subscribe({
+    this.taskService.bulkUpdateStatus(idsToComplete, 'Completed', userId).subscribe({
       next: () => {
         const completedSet = new Set(idsToComplete);
         this.pendingTasks = this.pendingTasks.filter(
@@ -226,6 +253,11 @@ export class PendingTasksComponent implements OnInit {
   }
 
   deleteSelectedTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
     const visibleTaskIds = new Set(
       this.visiblePendingTasks.map((pendingTask) => pendingTask.taskId)
     );
@@ -237,7 +269,7 @@ export class PendingTasksComponent implements OnInit {
       return;
     }
 
-    this.taskService.bulkDeleteTasks(idsToDelete).subscribe({
+    this.taskService.bulkDeleteTasks(idsToDelete, userId).subscribe({
       next: () => {
         const deletedSet = new Set(idsToDelete);
         this.pendingTasks = this.pendingTasks.filter(

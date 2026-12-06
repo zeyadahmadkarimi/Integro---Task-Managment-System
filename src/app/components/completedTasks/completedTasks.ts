@@ -44,6 +44,7 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
      ------------------------------------------------------------------------ */
   readonly maxTitleChars = 55;
   readonly maxDescriptionChars = 90;
+  private readonly sessionStorageKey = 'integro_active_user';
 
   sortBy: SortOption = 'recent';
   searchText = '';
@@ -72,6 +73,19 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
     this.clearPopupTimer();
   }
 
+  private get currentUserId(): number {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.showSortMenu) {
@@ -87,10 +101,17 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
      2.2 API Fetch & Feed Methods
      ------------------------------------------------------------------------ */
   fetchCompletedTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.loadCompletedTasksFromDb([]);
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.taskService.getCompletedTasks(this.searchText, this.sortBy).subscribe({
+    this.taskService.getCompletedTasks(this.searchText, this.sortBy, userId).subscribe({
       next: (items: ApiTaskItem[]) => {
         const mapped: DbCompletedTask[] = (items || []).map((item) => ({
           taskId: item.id,
@@ -211,13 +232,18 @@ export class CompletedTasksComponent implements OnInit, OnDestroy {
      2.5 Delete Actions, Popup & Formatting Helpers
      ------------------------------------------------------------------------ */
   deleteSelected(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
     const ids = [...this.selectedTaskIds];
     const count = ids.length;
     if (count === 0) {
       return;
     }
 
-    this.taskService.bulkDeleteTasks(ids).subscribe({
+    this.taskService.bulkDeleteTasks(ids, userId).subscribe({
       next: () => {
         this.completedTasks = this.completedTasks.filter(
           (task) => !ids.includes(task.taskId)

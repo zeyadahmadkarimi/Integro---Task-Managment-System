@@ -28,6 +28,7 @@ export class TaskReportsComponent implements OnInit {
      ------------------------------------------------------------------------ */
   readonly minDateIso = '2020-01-01';
   readonly maxDateIso = '2035-12-31';
+  private readonly sessionStorageKey = 'integro_active_user';
 
   startDateIso = '';
   endDateIso = '';
@@ -47,10 +48,31 @@ export class TaskReportsComponent implements OnInit {
     this.fetchReportTasks();
   }
 
+  private get currentUserId(): number {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   fetchReportTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.reportTasks = [];
+      this.isLoadingReports = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.isLoadingReports = true;
 
-    this.taskService.getTasks().subscribe({
+    this.taskService.getTasks({ userId }).subscribe({
       next: (items: ApiTaskItem[]) => {
         this.reportTasks = (items || []).map((item) => ({
           taskId: item.id,

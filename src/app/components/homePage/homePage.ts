@@ -39,6 +39,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly maxTodayTitleLength = 55;
   private readonly maxPendingRows = 5;
   private readonly maxNoteLength = 499;
+  private readonly sessionStorageKey = 'integro_active_user';
 
   todayIso = this.getTodayIso();
 
@@ -80,13 +81,34 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  private get currentUserId(): number {
+    try {
+      const raw =
+        sessionStorage.getItem(this.sessionStorageKey) ||
+        localStorage.getItem(this.sessionStorageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.id) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   /* ------------------------------------------------------------------------
      2.3 API Data Loading & Summary Metrics
      ------------------------------------------------------------------------ */
   fetchTasks(): void {
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.loadTasks([]);
+      this.isLoadingTasks = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.isLoadingTasks = true;
 
-    this.taskService.getTasks().subscribe({
+    this.taskService.getTasks(userId).subscribe({
       next: (items: ApiTaskItem[]) => {
         console.log('API items received:', items);
         const mapped: HomeTaskItem[] = (items || []).map((item) => ({
@@ -171,11 +193,12 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   applyBulkStatus(nextStatus: 'Working' | 'Completed'): void {
     const ids = Array.from(this.selectedTodayIds);
-    if (ids.length === 0) {
+    const userId = this.currentUserId;
+    if (ids.length === 0 || !userId) {
       return;
     }
 
-    this.taskService.bulkUpdateStatus(ids, nextStatus).subscribe({
+    this.taskService.bulkUpdateStatus(ids, nextStatus, userId).subscribe({
       next: () => {
         this.keepTodayScroll(() => {
           this.tasks = this.tasks.map((taskItem) =>
@@ -235,7 +258,14 @@ export class HomeComponent implements OnInit, OnDestroy {
      2.6 Quick Notes & Voice Typing
      ------------------------------------------------------------------------ */
   loadNotes(): void {
-    this.noteService.getNotes().subscribe({
+    const userId = this.currentUserId;
+    if (!userId) {
+      this.quickNotes = [];
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.noteService.getNotes(userId).subscribe({
       next: (items: QuickNoteItem[]) => {
         this.quickNotes = (items || []).map((note) => ({
           ...note,
@@ -257,12 +287,13 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
 
     const trimmedValue = this.newQuickNoteText.trim().slice(0, this.maxNoteLength);
-    if (!trimmedValue || this.isSavingNote) {
+    const userId = this.currentUserId;
+    if (!trimmedValue || this.isSavingNote || !userId) {
       return;
     }
 
     this.isSavingNote = true;
-    this.noteService.createNote(trimmedValue).subscribe({
+    this.noteService.createNote(trimmedValue, userId).subscribe({
       next: (createdNote: QuickNoteItem) => {
         this.quickNotes = [createdNote, ...this.quickNotes];
         this.newQuickNoteText = '';
@@ -280,7 +311,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   removeQuickNote(noteId: number): void {
-    this.noteService.deleteNote(noteId).subscribe({
+    const userId = this.currentUserId;
+    if (!userId) {
+      return;
+    }
+
+    this.noteService.deleteNote(noteId, userId).subscribe({
       next: () => {
         this.quickNotes = this.quickNotes.filter((note) => note.id !== noteId);
         this.cdr.detectChanges();
