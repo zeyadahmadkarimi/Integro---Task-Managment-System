@@ -16,44 +16,14 @@
 
       <div class="classic-dialog-body">
         <div class="classic-dialog-icon-circle" aria-hidden="true">
-          <svg
-            *ngIf="errorMessage"
-            viewBox="0 0 24 24"
-            width="30"
-            height="30"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-          <svg
-            *ngIf="!errorMessage"
-            viewBox="0 0 24 24"
-            width="30"
-            height="30"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="12" y1="8" x2="12" y2="8"></line>
-            <line x1="12" y1="12" x2="12" y2="16"></line>
-          </svg>
+          <i
+            class="bi classic-animated-icon"
+            [ngClass]="errorMessage ? 'bi-x-lg' : 'bi-info-lg'"
+          ></i>
         </div>
 
         <p class="classic-dialog-text">
-          {{
-            errorMessage
-              ? (errorMessage === 'Invalid credentials. Please check email/mobile and password.'
-                  ? 'Invalid Username or Password.'
-                  : errorMessage)
-              : infoMessage
-          }}
+          {{ errorMessage ? 'Invalid Username or Password.' : infoMessage }}
         </p>
 
         <div class="classic-dialog-actions">

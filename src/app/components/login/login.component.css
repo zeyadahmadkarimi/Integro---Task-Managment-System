@@ -24,7 +24,7 @@
 
 .classic-dialog-box {
   width: 100%;
-  max-width: 343px;
+  max-width: 370px;
   background-color: #ffffff;
   border: 1px solid #94a3b8;
   border-radius: 3px;
@@ -74,6 +74,30 @@
 .classic-dialog-box.is-error .classic-dialog-icon-circle {
   border-color: #c53030;
   color: #c53030;
+}
+
+.classic-animated-icon {
+  font-size: 28px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: classicIconPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes classicIconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-25deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .classic-dialog-text {
@@ -736,7 +760,7 @@
     justify-content: flex-start;
     border-right: none;
     box-shadow: none;
-    padding: 14px 20px 12px;
+    padding: 16px 20px 10px;
   }
 
   .login-card {
@@ -758,12 +782,12 @@
   }
 
   .brand-tagline {
-    margin-bottom: 18px;
-    font-size: 13.5px;
+    margin-bottom: 34px;
+    font-size: 14px;
   }
 
   .welcome-heading {
-    font-size: 18.5px;
+    font-size: 19px;
   }
 
   .autono-login-form {
@@ -773,43 +797,43 @@
   }
 
   .form-group {
-    margin-bottom: 11px;
+    margin-bottom: 16px;
   }
 
   .form-group label {
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     font-size: 13px;
   }
 
   .form-group input,
   .form-group select {
-    height: 40px;
+    height: 44px;
     font-size: 13.5px;
   }
 
   .toggle-btn,
   .captcha-box,
   .icon-refresh-btn {
-    height: 40px;
+    height: 44px;
   }
 
   .between-row {
     margin-top: 2px;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
   }
 
   .primary-btn {
-    height: 42px;
+    height: 44px;
     font-size: 14.5px;
   }
 
   .bottom-links {
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .copyright-footer {
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: 6px;
     font-size: 12px;
   }
 
