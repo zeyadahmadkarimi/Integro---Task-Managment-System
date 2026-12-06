@@ -17,22 +17,32 @@ public class NotesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<QuickNote>>> GetNotes()
+    public async Task<ActionResult<IEnumerable<QuickNote>>> GetNotes([FromQuery] int userId)
     {
+        if (userId <= 0)
+            return BadRequest("Valid userId is required.");
+
         var notes = await _db.QuickNotes
+            .AsNoTracking()
+            .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.Id)
             .ToListAsync();
+
         return Ok(notes);
     }
 
     [HttpPost]
     public async Task<ActionResult<QuickNote>> CreateNote([FromBody] CreateNoteRequest request)
     {
+        if (request.UserId <= 0)
+            return BadRequest("Valid userId is required.");
+
         if (string.IsNullOrWhiteSpace(request.Content))
             return BadRequest("Note content is required.");
 
         var note = new QuickNote
         {
+            UserId = request.UserId,
             Content = request.Content.Trim(),
             CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
         };
@@ -40,14 +50,20 @@ public class NotesController : ControllerBase
         _db.QuickNotes.Add(note);
         await _db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetNotes), new { id = note.Id }, note);
+        return CreatedAtAction(nameof(GetNotes), new { id = note.Id, userId = note.UserId }, note);
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteNote(int id)
+    public async Task<IActionResult> DeleteNote(int id, [FromQuery] int userId)
     {
-        var note = await _db.QuickNotes.FindAsync(id);
-        if (note == null) return NotFound();
+        if (userId <= 0)
+            return BadRequest("Valid userId is required.");
+
+        var note = await _db.QuickNotes
+            .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
+
+        if (note == null)
+            return NotFound();
 
         _db.QuickNotes.Remove(note);
         await _db.SaveChangesAsync();
@@ -55,4 +71,4 @@ public class NotesController : ControllerBase
     }
 }
 
-public record CreateNoteRequest(string Content);
+public record CreateNoteRequest(int UserId, string Content);

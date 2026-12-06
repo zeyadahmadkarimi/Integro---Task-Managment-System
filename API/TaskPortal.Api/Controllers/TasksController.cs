@@ -16,77 +16,19 @@ public class TasksController : ControllerBase
         _db = db;
     }
 
-    private async Task EnsureSeededAsync()
-    {
-        if (await _db.Tasks.AnyAsync())
-        {
-            return;
-        }
-
-        var seedTasks = new List<TaskItem>
-        {
-            new()
-            {
-                Title = "CN IPv4 Subnetting & CIDR Lab Sheet",
-                Description = "Complete VLSM and subnet mask calculation exercises",
-                AssignedDate = "2026-11-20",
-                DueDate = "2026-11-25",
-                Status = TaskStatusType.Completed,
-                CreatedAt = 1732000001,
-                CompletedDate = "2026-11-25"
-            },
-            new()
-            {
-                Title = "Operating System Deadlock Notes",
-                Description = "Revise Banker's algorithm and resource allocation graph",
-                AssignedDate = "2026-11-28",
-                DueDate = "2026-12-03",
-                Status = TaskStatusType.Working,
-                CreatedAt = 1732100002
-            },
-            new()
-            {
-                Title = "DBMS SQL Joins Lab Worksheet",
-                Description = "Practice inner, left, right, and full outer join queries",
-                AssignedDate = "2026-11-26",
-                DueDate = "2026-12-01",
-                Status = TaskStatusType.Pending,
-                CreatedAt = 1732200003
-            },
-            new()
-            {
-                Title = "C Pointers & Dynamic Memory Assignment",
-                Description = "Implement malloc, calloc, realloc, and free examples",
-                AssignedDate = "2026-11-18",
-                DueDate = "2026-11-22",
-                Status = TaskStatusType.Completed,
-                CreatedAt = 1732300004,
-                CompletedDate = "2026-11-22"
-            },
-            new()
-            {
-                Title = "Formal Languages DFA Minimization Lab",
-                Description = "Minimize equivalent states using partition table method",
-                AssignedDate = "2026-11-30",
-                DueDate = "2026-12-04",
-                Status = TaskStatusType.Pending,
-                CreatedAt = 1732400005
-            }
-        };
-
-        _db.Tasks.AddRange(seedTasks);
-        await _db.SaveChangesAsync();
-    }
-
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks(
+        [FromQuery] int userId,
         [FromQuery] string? fromDate = null,
         [FromQuery] string? toDate = null,
         [FromQuery] string? status = null,
         [FromQuery] string? search = null,
         [FromQuery] string? sortBy = null)
     {
-        await EnsureSeededAsync();
+        if (userId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
 
         DateOnly? from = ParseDate(fromDate);
         DateOnly? to = ParseDate(toDate);
@@ -96,7 +38,9 @@ public class TasksController : ControllerBase
             return Ok(Array.Empty<TaskItem>());
         }
 
-        IQueryable<TaskItem> query = _db.Tasks.AsNoTracking();
+        IQueryable<TaskItem> query = _db.Tasks
+            .AsNoTracking()
+            .Where(item => item.UserId == userId);
 
         if (!string.IsNullOrWhiteSpace(status) &&
             !status.Equals("all", StringComparison.OrdinalIgnoreCase))
@@ -142,14 +86,18 @@ public class TasksController : ControllerBase
 
     [HttpGet("completed")]
     public async Task<ActionResult<IEnumerable<TaskItem>>> GetCompletedTasks(
+        [FromQuery] int userId,
         [FromQuery] string? search = null,
         [FromQuery] string sortBy = "recent")
     {
-        await EnsureSeededAsync();
+        if (userId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
 
         IQueryable<TaskItem> query = _db.Tasks
             .AsNoTracking()
-            .Where(item => item.Status == TaskStatusType.Completed);
+            .Where(item => item.UserId == userId && item.Status == TaskStatusType.Completed);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -172,6 +120,11 @@ public class TasksController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<TaskItem>> CreateTask([FromBody] CreateTaskRequest request)
     {
+        if (request.UserId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
         string cleanTitle = (request.Title ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(cleanTitle))
         {
@@ -189,6 +142,7 @@ public class TasksController : ControllerBase
 
         var newTask = new TaskItem
         {
+            UserId = request.UserId,
             Title = cleanTitle,
             Description = (request.Description ?? string.Empty).Trim(),
             AssignedDate = string.IsNullOrWhiteSpace(request.AssignedDate) ? todayIso : request.AssignedDate.Trim(),
@@ -201,19 +155,32 @@ public class TasksController : ControllerBase
         _db.Tasks.Add(newTask);
         await _db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetTaskById), new { id = newTask.Id }, newTask);
+        return CreatedAtAction(nameof(GetTaskById), new { id = newTask.Id, userId = newTask.UserId }, newTask);
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<TaskItem>> GetTaskById(int id)
+    public async Task<ActionResult<TaskItem>> GetTaskById(int id, [FromQuery] int userId)
     {
-        var task = await _db.Tasks.AsNoTracking().FirstOrDefaultAsync(item => item.Id == id);
+        if (userId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
+        var task = await _db.Tasks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.Id == id && item.UserId == userId);
+
         return task is null ? NotFound() : Ok(task);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<TaskItem>> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
     {
+        if (request.UserId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
         string cleanTitle = (request.Title ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(cleanTitle))
         {
@@ -227,7 +194,9 @@ public class TasksController : ControllerBase
             return BadRequest("Invalid task status.");
         }
 
-        var existing = await _db.Tasks.FirstOrDefaultAsync(item => item.Id == id);
+        var existing = await _db.Tasks
+            .FirstOrDefaultAsync(item => item.Id == id && item.UserId == request.UserId);
+
         if (existing is null)
         {
             return NotFound();
@@ -260,12 +229,19 @@ public class TasksController : ControllerBase
     [HttpPatch("{id:int}/status")]
     public async Task<ActionResult<TaskItem>> UpdateSingleStatus(int id, [FromBody] UpdateSingleStatusRequest request)
     {
+        if (request.UserId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
         if (!Enum.TryParse<TaskStatusType>(request.Status, true, out var nextStatus))
         {
             return BadRequest("Invalid status.");
         }
 
-        var existing = await _db.Tasks.FirstOrDefaultAsync(item => item.Id == id);
+        var existing = await _db.Tasks
+            .FirstOrDefaultAsync(item => item.Id == id && item.UserId == request.UserId);
+
         if (existing is null)
         {
             return NotFound();
@@ -290,6 +266,11 @@ public class TasksController : ControllerBase
     [HttpPatch("bulk-status")]
     public async Task<IActionResult> UpdateBulkStatus([FromBody] BulkStatusRequest request)
     {
+        if (request.UserId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
         if (request.TaskIds is null || request.TaskIds.Count == 0)
         {
             return BadRequest("No task IDs provided.");
@@ -304,7 +285,7 @@ public class TasksController : ControllerBase
         var idSet = request.TaskIds.ToHashSet();
 
         var matchingTasks = await _db.Tasks
-            .Where(item => idSet.Contains(item.Id))
+            .Where(item => item.UserId == request.UserId && idSet.Contains(item.Id))
             .ToListAsync();
 
         foreach (var task in matchingTasks)
@@ -327,6 +308,11 @@ public class TasksController : ControllerBase
     [HttpPost("bulk-delete")]
     public async Task<IActionResult> BulkDeleteTasks([FromBody] BulkDeleteRequest request)
     {
+        if (request.UserId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
         if (request.TaskIds is null || request.TaskIds.Count == 0)
         {
             return BadRequest("No task IDs provided.");
@@ -335,7 +321,7 @@ public class TasksController : ControllerBase
         var idSet = request.TaskIds.ToHashSet();
 
         var matchingTasks = await _db.Tasks
-            .Where(item => idSet.Contains(item.Id))
+            .Where(item => item.UserId == request.UserId && idSet.Contains(item.Id))
             .ToListAsync();
 
         _db.Tasks.RemoveRange(matchingTasks);
@@ -345,9 +331,16 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteTask(int id)
+    public async Task<IActionResult> DeleteTask(int id, [FromQuery] int userId)
     {
-        var existing = await _db.Tasks.FirstOrDefaultAsync(item => item.Id == id);
+        if (userId <= 0)
+        {
+            return BadRequest("Valid userId is required.");
+        }
+
+        var existing = await _db.Tasks
+            .FirstOrDefaultAsync(item => item.Id == id && item.UserId == userId);
+
         if (existing is null)
         {
             return NotFound();

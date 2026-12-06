@@ -13,6 +13,7 @@ public enum TaskStatusType
 public class TaskItem
 {
     public int Id { get; set; }
+    public int UserId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string AssignedDate { get; set; } = string.Empty; // "YYYY-MM-DD"
@@ -23,6 +24,7 @@ public class TaskItem
 }
 
 public record CreateTaskRequest(
+    int UserId,
     string Title,
     string? Description,
     string? AssignedDate,
@@ -31,6 +33,7 @@ public record CreateTaskRequest(
 );
 
 public record UpdateTaskRequest(
+    int UserId,
     string Title,
     string? Description,
     string? AssignedDate,
@@ -38,8 +41,8 @@ public record UpdateTaskRequest(
     string? Status
 );
 
-public record UpdateSingleStatusRequest(string Status);
+public record UpdateSingleStatusRequest(int UserId, string Status);
 
-public record BulkStatusRequest(List<int> TaskIds, string Status);
+public record BulkStatusRequest(int UserId, List<int> TaskIds, string Status);
 
-public record BulkDeleteRequest(List<int> TaskIds);
+public record BulkDeleteRequest(int UserId, List<int> TaskIds);
