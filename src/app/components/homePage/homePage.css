@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. Home Dashboard Layout Hierarchy
+1. Home Dashboard Layout Hierarchy
    ========================================================================== */
 .homeContainer,
 .homeContainer * {
@@ -537,7 +537,7 @@
         }
 
 /* ==========================================================================
-   2. Responsive Rules
+2. Responsive Rules
    ========================================================================== */
 @media (max-width: 1080px) {
   .homeContainer .homeTwoCol {
@@ -554,9 +554,74 @@
   .homeContainer .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryTitle {
+    font-size: 13px;
+  }
+
+  .homeContainer .card .cardTop .headingWithCount .cardTitle {
+    font-size: 17px;
+  }
+
+  .homeContainer .card .cardTop .headingWithCount .countPill {
+    font-size: 13px;
+    padding: 2px 9px;
+  }
+
+  .homeContainer .todaysCard .bulkToolbar .selectionHint,
+  .homeContainer .todaysCard .bulkToolbar .btnBulkAction,
+  .homeContainer .queueCard .cardFooterAction .linkOpenPage {
+    font-size: 13.5px;
+  }
+
+  .homeContainer .todaysCard .bulkToolbar .btnBulkAction {
+    height: 32px;
+  }
+
+  .homeContainer .tableBox .dataTable {
+    font-size: 14px;
+  }
+
+  .homeContainer .tableBox .emptyText,
+  .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyText {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .homeContainer .quickNoteCard {
+    height: 265px;
+    padding: 14px 16px;
+  }
+
+  .homeContainer .quickNoteCard .quickNoteForm {
+    grid-template-columns: minmax(0, 1fr) 36px 72px;
+  }
+
+  .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput {
+    height: 36px;
+    font-size: 14.5px;
+  }
+
+  .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave {
+    width: 72px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteTextBox {
+    font-size: 14px;
+    line-height: 1.45;
+  }
 }
+
 /* ==========================================================================
-   3. Dark Mode (Light-Black & Grey)
+3. Dark Mode (Light-Black & Grey)
    ========================================================================== */
 :host-context(body.dark-mode) .homeContainer {
   color: #e5e7eb;
