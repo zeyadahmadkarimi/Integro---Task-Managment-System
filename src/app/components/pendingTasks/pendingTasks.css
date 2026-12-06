@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. Pending Page Layout Hierarchy
+1. Pending Page Layout Hierarchy
    ========================================================================== */
 .pendingPage {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -278,6 +278,12 @@
       line-height: 1.45;
     }
 
+/* Mobile-only elements hidden on desktop */
+.mobileSelectBar,
+.mobileTaskCards {
+  display: none;
+}
+
 /* 1.4 Empty State */
 .taskListBox .tableSection .emptyStateBox {
   flex: 1;
@@ -306,16 +312,146 @@
   }
 
 /* ==========================================================================
-   2. Responsive Rules
+2. Responsive Rules (Mobile Card Style <= 768px)
    ========================================================================== */
 @media (max-width: 768px) {
+  .taskListBox {
+    height: auto;
+    min-height: 360px;
+    max-height: calc(100dvh - 140px);
+    padding: 12px;
+  }
+
+  .taskListBox .toolbarControls {
+    width: 100%;
+  }
+
+  .taskListBox .toolbarControls .sortSelect {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .taskListBox .toolbarControls .searchInput {
     width: 100%;
+  }
+
+  .taskListBox .tableSection {
+    border: none;
+    background: transparent;
+  }
+
+  .taskListBox .tableSection .tableHeaderWrapper,
+  .taskListBox .tableSection .desktopTaskTable {
+    display: none;
+  }
+
+  .mobileSelectBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 10px;
+  }
+
+  .mobileSelectLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+  }
+
+  .mobileSelectLabel .rowCheck {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .mobileTaskCards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobileTaskCard {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 11px 12px;
+    box-sizing: border-box;
+  }
+
+  .mobileTaskCard.is-selected {
+    border-color: #1d4ed8;
+    background-color: #f8faff;
+  }
+
+  .mobileCardTop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .mobileCardLeft {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mobileCardLeft .rowCheck {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .mobileCardIndex {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4b5563;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+
+  .mobileCardTitle {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.38;
+    word-break: break-word;
+  }
+
+  .mobileCardDate {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mobileCardDesc {
+    margin: 0;
+    padding-left: 23px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #4b5563;
+    text-align: left;
+    word-break: break-word;
   }
 }
 
 /* ==========================================================================
-   3. Dark Mode (Light-Black & Grey)
+3. Dark Mode (Light-Black & Grey)
    ========================================================================== */
 :host-context(body.dark-mode) .pendingPage {
   color: #e5e7eb;
@@ -328,7 +464,8 @@
 :host-context(body.dark-mode) .pageHeader .pageTitle,
 :host-context(body.dark-mode) .taskListBox .boxTitleGroup,
 :host-context(body.dark-mode) .taskListBox .tableSection .taskTable th,
-:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .titleCell {
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .titleCell,
+:host-context(body.dark-mode) .mobileCardTitle {
   color: #f3f4f6;
 }
 
@@ -377,6 +514,37 @@
 
 :host-context(body.dark-mode) .taskListBox .tableSection {
   border-color: #323741;
+}
+
+@media (max-width: 768px) {
+  :host-context(body.dark-mode) .taskListBox .tableSection {
+    border-color: transparent;
+  }
+
+  :host-context(body.dark-mode) .mobileSelectLabel,
+  :host-context(body.dark-mode) .mobileCardIndex {
+    color: #cbd5e1;
+  }
+
+  :host-context(body.dark-mode) .mobileTaskCard {
+    background-color: #262b33;
+    border-color: #323741;
+  }
+
+  :host-context(body.dark-mode) .mobileTaskCard.is-selected {
+    border-color: #3b82f6;
+    background-color: #2b323d;
+  }
+
+  :host-context(body.dark-mode) .mobileCardDate {
+    background-color: #181b20;
+    border-color: #3b414d;
+    color: #e5e7eb;
+  }
+
+  :host-context(body.dark-mode) .mobileCardDesc {
+    color: #9ca3af;
+  }
 }
 
 :host-context(body.dark-mode) .taskListBox .tableSection .tableHeaderWrapper,

@@ -60,7 +60,7 @@
     </div>
 
     <div class="tableSection">
-      <!-- Fixed Table Header -->
+      <!-- Fixed Table Header (Desktop) -->
       <div class="tableHeaderWrapper">
         <table class="taskTable">
           <thead>
@@ -84,6 +84,20 @@
         </table>
       </div>
 
+      <!-- Mobile Select-All Bar (<= 768px) -->
+      <div *ngIf="!isLoading && !errorMessage && visiblePendingTasks.length > 0" class="mobileSelectBar">
+        <label class="mobileSelectLabel">
+          <input
+            type="checkbox"
+            class="rowCheck"
+            [checked]="allVisibleSelected"
+            (change)="toggleSelectAll($any($event.target).checked)"
+            aria-label="Select all visible tasks"
+          />
+          <span>Select All</span>
+        </label>
+      </div>
+
       <!-- Loading State -->
       <div *ngIf="isLoading" class="emptyStateBox">
         <p class="emptyLabel">Loading pending tasks...</p>
@@ -96,7 +110,8 @@
 
       <!-- Scrollable Rows Area -->
       <div *ngIf="!isLoading && !errorMessage && visiblePendingTasks.length > 0" class="tableBodyScroll">
-        <table class="taskTable">
+        <!-- Desktop Table -->
+        <table class="taskTable desktopTaskTable">
           <tbody>
             <tr *ngFor="let pendingTask of visiblePendingTasks; let rowIndex = index">
               <td class="colSelect">
@@ -115,6 +130,34 @@
             </tr>
           </tbody>
         </table>
+
+        <!-- Mobile Stacked Cards -->
+        <div class="mobileTaskCards">
+          <div
+            *ngFor="let pendingTask of visiblePendingTasks; let rowIndex = index"
+            class="mobileTaskCard"
+            [class.is-selected]="pendingTask.isSelected"
+          >
+            <div class="mobileCardTop">
+              <div class="mobileCardLeft">
+                <input
+                  type="checkbox"
+                  class="rowCheck"
+                  [checked]="pendingTask.isSelected"
+                  (change)="toggleRowSelection(pendingTask.taskId, $any($event.target).checked)"
+                  aria-label="Select task"
+                />
+                <span class="mobileCardIndex">#{{ rowIndex + 1 }}</span>
+                <span class="mobileCardTitle">{{ pendingTask.taskTitle }}</span>
+              </div>
+              <span class="mobileCardDate">{{ formatDueDate(pendingTask.dueDate) }}</span>
+            </div>
+
+            <p class="mobileCardDesc">
+              {{ pendingTask.taskDescription || '-' }}
+            </p>
+          </div>
+        </div>
       </div>
 
       <!-- Empty State When No Tasks Match or DB Has No Pending Tasks -->
