@@ -123,6 +123,22 @@ export class LoginComponent implements OnInit, OnDestroy {
     );
   }
 
+  get errorTitle(): string {
+    const isOtpStep =
+      (this.activeView === 'register' && this.registerStep === 2) ||
+      (this.activeView === 'forgot' && this.forgotOtpSent && !this.forgotOtpVerified);
+
+    if (isOtpStep || /otp|verification code/i.test(this.errorMessage)) {
+      return 'Invalid OTP';
+    }
+
+    if (this.activeView === 'login') {
+      return 'Invalid Credentials';
+    }
+
+    return 'Error';
+  }
+
   getPasswordRules(pwd: string): PasswordRule[] {
     const val = pwd || '';
     return [
@@ -407,7 +423,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isSubmitting = false;
-          this.showError(err?.error?.message || 'Invalid or expired OTP.');
+          this.showError(err?.error?.message || 'Invalid OTP.');
         }
       });
   }
@@ -534,32 +550,51 @@ export class LoginComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isSubmitting = false;
-          this.showError(err?.error?.message || 'Invalid or expired verification code.');
+          this.showError(err?.error?.message || 'Invalid OTP.');
         }
       });
+  }
+
+  private getMaxDaysInMonth(month: number, year: number): number {
+    return new Date(year, month, 0).getDate();
   }
 
   submitRegisterDetails(): void {
     this.clearNotices();
 
-    if (!this.country.trim() || !this.dobMonth || !this.dobDay.trim() || !this.dobYear.trim()) {
+    const cleanCountry = this.country.trim();
+    const cleanMonth = this.dobMonth.trim();
+    const cleanDay = this.dobDay.trim();
+    const cleanYear = this.dobYear.trim();
+
+    if (!cleanCountry || !cleanMonth || !cleanDay || !cleanYear) {
+      this.showError('Please select country and enter a valid birth date.');
       return;
     }
 
-    const dayNum = Number(this.dobDay.trim());
-    const yearNum = Number(this.dobYear.trim());
+    if (!/^\d{1,2}$/.test(cleanDay) || !/^\d{4}$/.test(cleanYear)) {
+      this.showError('Please enter a valid day and 4-digit year.');
+      return;
+    }
+
+    const monthNum = Number(cleanMonth);
+    const dayNum = Number(cleanDay);
+    const yearNum = Number(cleanYear);
     const currentYear = new Date().getFullYear();
 
-    if (!/^\d{1,2}$/.test(this.dobDay.trim()) || dayNum < 1 || dayNum > 31) {
-      this.showError('Please enter a valid day (1–31).');
+    if (monthNum < 1 || monthNum > 12 || yearNum < 1900 || yearNum > currentYear) {
+      this.showError('Please enter a valid birth month and year.');
       return;
     }
 
-    if (!/^\d{4}$/.test(this.dobYear.trim()) || yearNum < 1900 || yearNum > currentYear) {
-      this.showError('Please enter a valid 4-digit birth year.');
+    const maxDays = this.getMaxDaysInMonth(monthNum, yearNum);
+    if (dayNum < 1 || dayNum > maxDays) {
+      this.showError(`Please enter a valid day (1–${maxDays}) for the selected month and year.`);
       return;
     }
 
+    this.dobDay = String(dayNum).padStart(2, '0');
+    this.dobMonth = String(monthNum).padStart(2, '0');
     this.registerStep = 4;
     this.refreshView();
   }

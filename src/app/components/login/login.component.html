@@ -10,7 +10,7 @@
     <div class="classic-dialog-box" [class.is-error]="!!errorMessage">
       <div class="classic-dialog-header">
         <span class="classic-dialog-title">
-          {{ errorMessage ? 'Invalid Credentials' : 'Notice' }}
+          {{ errorMessage ? errorTitle : 'Notice' }}
         </span>
       </div>
 
@@ -23,7 +23,7 @@
         </div>
 
         <p class="classic-dialog-text">
-          {{ errorMessage ? 'Invalid Username or Password.' : infoMessage }}
+          {{ errorMessage ? errorMessage : infoMessage }}
         </p>
 
         <div class="classic-dialog-actions">
