@@ -113,7 +113,7 @@
 }
 
 .listBoxTall {
-  min-height: 554px;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
 }
@@ -382,8 +382,15 @@
   }
 
   .listBoxTall {
-    min-height: 360px;
-    padding: 12px;
+    height: 554px;
+    min-height: 485px;
+    max-height: 485px;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .listBoxTall .boxHeaderFlex {
+    flex-shrink: 0;
   }
 
   .listBoxTall .boxHeaderFlex .toolbarRight {
@@ -519,6 +526,7 @@
   }
 
   .mobileSelectBar {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -564,9 +572,21 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-right: 1px;
+  }
+
+  .mobileCompletedCards::-webkit-scrollbar {
+    display: none;
   }
 
   .mobileTaskCard {
+    flex-shrink: 0;
     background-color: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 3px;
@@ -641,6 +661,8 @@
   }
 
   .mobileEmptyState {
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
