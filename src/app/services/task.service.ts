@@ -39,11 +39,58 @@ export interface TaskQueryFilter {
   sortBy?: string;
 }
 
+export interface ApiUserProfile {
+  id?: number;
+  email?: string;
+  mobile?: string;
+  country?: string;
+  dob?: string;
+  dobDay?: string;
+  dobMonth?: string;
+  dobYear?: string;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  bio?: string;
+  receiveOffers?: boolean;
+  memberSince?: string;
+  createdAt?: number;
+  notifyTaskReminders?: boolean;
+  notifySecurityAlerts?: boolean;
+  notifyProductUpdates?: boolean;
+  lastLoginIp?: string;
+  lastLoginLocation?: string;
+  lastLoginTime?: string;
+}
+
+export interface UpdateUserProfilePayload {
+  id?: number | null;
+  email: string;
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  country: string;
+  dob: string;
+  dobDay: string;
+  dobMonth: string;
+  dobYear: string;
+  bio: string;
+  receiveOffers: boolean;
+}
+
+export interface ChangeUserPasswordPayload {
+  id?: number | null;
+  email: string;
+  currentPassword: string;
+  newPassword: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
   private readonly apiBaseUrl = 'https://integrotaskapi.onrender.com/api/tasks';
+  private readonly authApiUrl = 'https://integrotaskapi.onrender.com/api/auth';
 
   constructor(private http: HttpClient) {}
 
@@ -88,5 +135,20 @@ export class TaskService {
 
   deleteTask(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiBaseUrl}/${id}`);
+  }
+
+  getUserProfile(userId?: number | null, email?: string): Observable<ApiUserProfile> {
+    let params = new HttpParams();
+    if (userId) params = params.set('id', String(userId));
+    if (email?.trim()) params = params.set('email', email.trim());
+    return this.http.get<ApiUserProfile>(`${this.authApiUrl}/profile`, { params });
+  }
+
+  updateUserProfile(payload: UpdateUserProfilePayload): Observable<ApiUserProfile> {
+    return this.http.put<ApiUserProfile>(`${this.authApiUrl}/profile`, payload);
+  }
+
+  changePassword(payload: ChangeUserPasswordPayload): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.authApiUrl}/change-password`, payload);
   }
 }

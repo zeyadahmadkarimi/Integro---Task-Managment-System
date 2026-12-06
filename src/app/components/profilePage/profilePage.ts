@@ -1,7 +1,12 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import {
+  ApiUserProfile,
+  TaskService,
+  UpdateUserProfilePayload
+} from '../../services/task.service';
 
 /* ==========================================================================
-   1. Types & Interfaces
+1. Types & Interfaces
    ========================================================================== */
 interface PasswordRule {
   label: string;
@@ -19,27 +24,10 @@ interface ProfileBackup {
   bio: string;
 }
 
-export interface ProfileData {
-  firstName?: string;
-  middleName?: string;
-  lastName?: string;
-  country?: string;
-  email?: string;
-  dobMonth?: string;
-  dobDay?: string;
-  dobYear?: string;
-  bio?: string;
-  memberSince?: string;
-  notifyTaskReminders?: boolean;
-  notifySecurityAlerts?: boolean;
-  notifyProductUpdates?: boolean;
-  lastLoginIp?: string;
-  lastLoginLocation?: string;
-  lastLoginTime?: string;
-}
+export type ProfileData = ApiUserProfile;
 
 /* ==========================================================================
-   2. Component Definition
+2. Component Definition
    ========================================================================== */
 @Component({
   selector: 'app-profile',
@@ -47,10 +35,14 @@ export interface ProfileData {
   templateUrl: './profilePage.html',
   styleUrls: ['./profilePage.css']
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
+  @Input() activeUserId: number | null = null;
+  @Input() activeUserEmail = '';
+
   /* ------------------------------------------------------------------------
      2.1 Account Metadata, Preferences & Summary State
      ------------------------------------------------------------------------ */
+  userId: number | null = null;
   memberSince = '';
   lastLoginIp = '';
   lastLoginLocation = '';
@@ -65,6 +57,10 @@ export class ProfileComponent {
   savedLastName = '';
   savedEmail = '';
   savedBio = '';
+
+  isLoadingProfile = false;
+  isSavingProfile = false;
+  isUpdatingPassword = false;
 
   /* ------------------------------------------------------------------------
      2.2 Personal Info Form State, Backup & Password State
@@ -114,7 +110,14 @@ export class ProfileComponent {
     { value: '12', label: 'December' }
   ];
 
-  constructor(private changeDetector: ChangeDetectorRef) {}
+  constructor(
+    private taskService: TaskService,
+    private changeDetector: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.fetchLoggedInUserProfile();
+  }
 
   /* ------------------------------------------------------------------------
      2.3 Computed Getters (Profile Display & Password Validation Rules)
@@ -155,27 +158,52 @@ export class ProfileComponent {
   }
 
   /* ------------------------------------------------------------------------
-     2.4 Profile Load, Save, Discard & Password Handlers
+     2.4 DB Fetch, Load, Save, Discard & Password Handlers
      ------------------------------------------------------------------------ */
-  loadProfileFromDb(profileData: ProfileData): void {
-    this.firstName = profileData.firstName ?? '';
-    this.middleName = profileData.middleName ?? '';
-    this.lastName = profileData.lastName ?? '';
-    this.country = profileData.country ?? '';
-    this.email = profileData.email ?? '';
-    this.dobMonth = profileData.dobMonth ?? '';
-    this.dobDay = profileData.dobDay ?? '';
-    this.dobYear = profileData.dobYear ?? '';
-    this.bio = profileData.bio ?? '';
-    this.memberSince = profileData.memberSince ?? '';
+  fetchLoggedInUserProfile(): void {
+    this.isLoadingProfile = true;
+
+    this.taskService.getUserProfile(this.activeUserId, this.activeUserEmail).subscribe({
+      next: (dbProfile: ApiUserProfile) => {
+        this.isLoadingProfile = false;
+        if (dbProfile) {
+          this.loadProfileFromDb(dbProfile);
+        }
+        this.changeDetector.detectChanges();
+      },
+      error: (err: unknown) => {
+        console.error('Failed to fetch profile from DB:', err);
+        this.isLoadingProfile = false;
+        this.openPopup('Load Failed', 'Could not load profile details from the database.');
+        this.changeDetector.detectChanges();
+      }
+    });
+  }
+
+  loadProfileFromDb(profileData: ApiUserProfile): void {
+    this.userId = profileData.id ?? this.userId;
+
+    this.firstName = (profileData.firstName ?? '').trim();
+    this.middleName = (profileData.middleName ?? '').trim();
+    this.lastName = (profileData.lastName ?? '').trim();
+    this.country = (profileData.country ?? '').trim();
+    this.email = (profileData.email ?? '').trim();
+
+    const parsedDob = this.extractDobParts(profileData);
+    this.dobMonth = parsedDob.month;
+    this.dobDay = parsedDob.day;
+    this.dobYear = parsedDob.year;
+
+    this.bio = (profileData.bio ?? '').trim();
+    this.memberSince = (profileData.memberSince ?? '').trim();
 
     this.notifyTaskReminders = Boolean(profileData.notifyTaskReminders);
     this.notifySecurityAlerts = Boolean(profileData.notifySecurityAlerts);
     this.notifyProductUpdates = Boolean(profileData.notifyProductUpdates);
 
-    this.lastLoginIp = profileData.lastLoginIp ?? '';
-    this.lastLoginLocation = profileData.lastLoginLocation ?? '';
-    this.lastLoginTime = profileData.lastLoginTime ?? '';
+    this.lastLoginIp = (profileData.lastLoginIp ?? '').trim();
+    this.lastLoginLocation = (profileData.lastLoginLocation ?? '').trim();
+    this.lastLoginTime = (profileData.lastLoginTime ?? '').trim();
 
     this.savedFirstName = this.firstName;
     this.savedMiddleName = this.middleName;
@@ -195,6 +223,36 @@ export class ProfileComponent {
     };
 
     this.changeDetector.detectChanges();
+  }
+
+  onPreferencesChange(): void {
+    if (!this.email && !this.userId) {
+      return;
+    }
+
+    const payload: UpdateUserProfilePayload = {
+      id: this.userId,
+      email: this.email,
+      firstName: this.firstName.trim() || this.savedFirstName,
+      middleName: this.middleName.trim() || this.savedMiddleName,
+      lastName: this.lastName.trim() || this.savedLastName,
+      country: this.country.trim() || 'India',
+      dobDay: this.dobDay.trim(),
+      dobMonth: this.dobMonth.trim(),
+      dobYear: this.dobYear.trim(),
+      dob:
+        this.dobDay && this.dobMonth && this.dobYear
+          ? `${this.dobDay.padStart(2, '0')}-${this.dobMonth}-${this.dobYear}`
+          : '',
+      bio: this.bio.trim(),
+      receiveOffers: this.notifyProductUpdates
+    };
+
+    this.taskService.updateUserProfile(payload).subscribe({
+      error: (err: unknown) => {
+        console.error('Failed to update notification preferences in DB:', err);
+      }
+    });
   }
 
   onPasswordInput(): void {
@@ -223,46 +281,73 @@ export class ProfileComponent {
     }
 
     const paddedDay = cleanDay.padStart(2, '0');
+    const formattedDob = `${paddedDay}-${this.dobMonth}-${cleanYear}`;
 
-    this.originalProfile = {
-      firstName: cleanFirstName,
-      middleName: cleanMiddleName,
-      lastName: cleanLastName,
-      country: cleanCountry,
-      dobMonth: this.dobMonth,
-      dobDay: paddedDay,
-      dobYear: cleanYear,
-      bio: cleanBio
-    };
-
-    this.firstName = cleanFirstName;
-    this.middleName = cleanMiddleName;
-    this.lastName = cleanLastName;
-    this.country = cleanCountry;
-    this.dobDay = paddedDay;
-    this.dobYear = cleanYear;
-    this.bio = cleanBio;
-
-    this.savedFirstName = cleanFirstName;
-    this.savedMiddleName = cleanMiddleName;
-    this.savedLastName = cleanLastName;
-    this.savedBio = cleanBio;
-
-    const updatedProfilePayload = {
-      firstName: cleanFirstName,
-      middleName: cleanMiddleName,
-      lastName: cleanLastName,
-      country: cleanCountry,
+    const updatedProfilePayload: UpdateUserProfilePayload = {
+      id: this.userId,
       email: this.email,
-      dobMonth: this.dobMonth,
+      firstName: cleanFirstName,
+      middleName: cleanMiddleName,
+      lastName: cleanLastName,
+      country: cleanCountry,
+      dob: formattedDob,
       dobDay: paddedDay,
+      dobMonth: this.dobMonth,
       dobYear: cleanYear,
-      bio: cleanBio
+      bio: cleanBio,
+      receiveOffers: this.notifyProductUpdates
     };
 
-    void updatedProfilePayload;
+    this.isSavingProfile = true;
 
-    this.openPopup('Personal Information Updated', 'Your personal information has been saved.');
+    this.taskService.updateUserProfile(updatedProfilePayload).subscribe({
+      next: (savedResponse: ApiUserProfile) => {
+        this.isSavingProfile = false;
+
+        if (savedResponse && typeof savedResponse === 'object' && 'firstName' in savedResponse) {
+          this.loadProfileFromDb(savedResponse);
+        } else {
+          this.originalProfile = {
+            firstName: cleanFirstName,
+            middleName: cleanMiddleName,
+            lastName: cleanLastName,
+            country: cleanCountry,
+            dobMonth: this.dobMonth,
+            dobDay: paddedDay,
+            dobYear: cleanYear,
+            bio: cleanBio
+          };
+
+          this.firstName = cleanFirstName;
+          this.middleName = cleanMiddleName;
+          this.lastName = cleanLastName;
+          this.country = cleanCountry;
+          this.dobDay = paddedDay;
+          this.dobYear = cleanYear;
+          this.bio = cleanBio;
+
+          this.savedFirstName = cleanFirstName;
+          this.savedMiddleName = cleanMiddleName;
+          this.savedLastName = cleanLastName;
+          this.savedBio = cleanBio;
+        }
+
+        this.openPopup(
+          'Personal Information Updated',
+          'Your personal details and bio have been saved to the database.'
+        );
+        this.changeDetector.detectChanges();
+      },
+      error: (err: unknown) => {
+        console.error('Save profile error:', err);
+        this.isSavingProfile = false;
+        this.openPopup(
+          'Save Failed',
+          'Could not save personal information to the database. Please try again.'
+        );
+        this.changeDetector.detectChanges();
+      }
+    });
   }
 
   discardChanges(): void {
@@ -298,12 +383,32 @@ export class ProfileComponent {
       return;
     }
 
-    this.currentPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
-    this.showPasswords = false;
+    this.isUpdatingPassword = true;
 
-    this.openPopup('Password Updated', 'Your account password has been updated successfully.');
+    this.taskService
+      .changePassword({
+        id: this.userId,
+        email: this.email,
+        currentPassword: this.currentPassword,
+        newPassword: this.newPassword
+      })
+      .subscribe({
+        next: () => {
+          this.isUpdatingPassword = false;
+          this.currentPassword = '';
+          this.newPassword = '';
+          this.confirmPassword = '';
+          this.showPasswords = false;
+          this.openPopup('Password Updated', 'Your account password has been updated in the database.');
+          this.changeDetector.detectChanges();
+        },
+        error: (err: unknown) => {
+          console.error('Update password error:', err);
+          this.isUpdatingPassword = false;
+          this.openPopup('Update Failed', 'Could not update password. Please check your current password.');
+          this.changeDetector.detectChanges();
+        }
+      });
   }
 
   openPopup(title: string, message: string): void {
@@ -321,8 +426,39 @@ export class ProfileComponent {
   }
 
   /* ------------------------------------------------------------------------
-     2.5 Date Validation Helper
+     2.5 Date Parsing & Validation Helpers
      ------------------------------------------------------------------------ */
+  private extractDobParts(data: ApiUserProfile): { month: string; day: string; year: string } {
+    let month = String(data.dobMonth ?? '').trim();
+    let day = String(data.dobDay ?? '').trim();
+    let year = String(data.dobYear ?? '').trim();
+
+    if (month && /^\d{1,2}$/.test(month)) {
+      month = month.padStart(2, '0');
+    }
+    if (day && /^\d{1,2}$/.test(day)) {
+      day = day.padStart(2, '0');
+    }
+
+    const combinedDob = String(data.dob ?? '').trim();
+    if ((!month || !day || !year) && combinedDob) {
+      const ddMmMatch = combinedDob.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      const isoMatch = combinedDob.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+
+      if (ddMmMatch) {
+        day = day || ddMmMatch[1].padStart(2, '0');
+        month = month || ddMmMatch[2].padStart(2, '0');
+        year = year || ddMmMatch[3];
+      } else if (isoMatch) {
+        year = year || isoMatch[1];
+        month = month || isoMatch[2].padStart(2, '0');
+        day = day || isoMatch[3].padStart(2, '0');
+      }
+    }
+
+    return { month, day, year };
+  }
+
   private isValidDate(monthStr: string, dayStr: string, yearStr: string): boolean {
     if (!/^\d{2}$/.test(monthStr) || !/^\d{1,2}$/.test(dayStr) || !/^\d{4}$/.test(yearStr)) {
       return false;
