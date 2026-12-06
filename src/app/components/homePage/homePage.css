@@ -563,16 +563,19 @@
   }
 
   .homeContainer .todaysCard .cardTop {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+    min-height: 28px;
   }
 
   .homeContainer .todaysCard .bulkToolbar {
-    width: 100%;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
+    min-height: 28px;
   }
 
   .homeContainer .todaysCard .tableBox {
@@ -604,7 +607,7 @@
   }
 
   .homeContainer .todaysCard .bulkToolbar .btnBulkAction {
-    height: 32px;
+    height: 28px;
   }
 
   .homeContainer .tableBox .dataTable {
