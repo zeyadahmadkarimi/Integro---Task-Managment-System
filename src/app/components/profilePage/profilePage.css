@@ -479,7 +479,40 @@
   }
 
   .profilePage .profileCard {
-    padding: 12px 14px;
+    padding: 14px 16px;
+  }
+
+  .profilePage .profileCard .sectionTitle {
+    font-size: 16px;
+  }
+
+  .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userEmail,
+  .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userBio,
+  .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userJoined,
+  .profilePage .profileContainer .summaryGrid .activityCard .activityList .activityRow {
+    font-size: 14px;
+  }
+
+  .profilePage .profileCard .mobilePersonalForm .dobGroupLabel,
+  .profilePage .profileCard .formField label {
+    font-size: 14px;
+  }
+
+  .profilePage .profileCard .formField input,
+  .profilePage .profileCard .formField select {
+    height: 40px;
+    font-size: 14.5px;
+  }
+
+  .profilePage .profileCard .showPasswordCheckbox,
+  .profilePage .profileCard .passwordRules .ruleItem {
+    font-size: 14px;
+  }
+
+  .profilePage .btnPrimary,
+  .profilePage .btnSecondary {
+    height: 40px;
+    font-size: 14px;
   }
 
   /* Row 1: First Name | Middle Name
@@ -523,7 +556,7 @@
   }
 
   .profilePage .profileCard .mobilePersonalForm .dobInlineRow {
-    grid-template-columns: 68px minmax(0, 1fr) 84px;
+    grid-template-columns: 74px minmax(0, 1fr) 90px;
     gap: 8px;
   }
 
@@ -534,7 +567,7 @@
 
   .profilePage .profileCard .passwordRules {
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
 }
 
