@@ -154,6 +154,7 @@
     align-items: center;
     gap: 6px;
     min-height: 28px;
+    flex-wrap: wrap;
   }
 
     .homeContainer .todaysCard .bulkToolbar .selectionHint {
@@ -557,8 +558,26 @@
   }
 
   .homeContainer .todaysCard {
-    height: 380px;
+    height: 420px;
     overflow: hidden;
+  }
+
+  .homeContainer .todaysCard .cardTop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .homeContainer .todaysCard .bulkToolbar {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .homeContainer .todaysCard .tableBox {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
   .homeContainer .summaryGrid {
