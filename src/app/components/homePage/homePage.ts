@@ -167,14 +167,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.tasks.length;
   }
 
-  get allPendingTasks(): HomeTaskItem[] {
-    return this.tasks
-      .filter((taskItem) => taskItem.status === 'Pending')
-      .sort((firstTask, secondTask) => this.sortByDueDate(firstTask, secondTask));
-  }
-
   get pendingTasksCount(): number {
-    return this.allPendingTasks.length;
+    return this.tasks.filter((taskItem) => taskItem.status === 'Pending').length;
   }
 
   get workingTasksCount(): number {
@@ -269,7 +263,9 @@ export class HomeComponent implements OnInit, OnDestroy {
      2.5 Pending Tasks Queue & Navigation
      ------------------------------------------------------------------------ */
   get filteredPendingTasks(): HomeTaskItem[] {
-    return this.allPendingTasks.filter((taskItem) => taskItem.dueDate !== this.todayIso);
+    return this.tasks
+      .filter((taskItem) => taskItem.status === 'Pending' && taskItem.dueDate !== this.todayIso)
+      .sort((firstTask, secondTask) => this.sortByDueDate(firstTask, secondTask));
   }
 
   get visibleQueueTasks(): HomeTaskItem[] {
