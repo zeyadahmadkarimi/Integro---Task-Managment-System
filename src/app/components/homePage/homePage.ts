@@ -264,7 +264,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   openPendingTasksPage(): void {
-    this.router.navigate(['/pending-tasks']).catch(() => {});
+    this.router.navigate(['/pendingTasks']).catch((err) => {
+      console.error('Failed to navigate to pending tasks:', err);
+    });
   }
 
   /* ------------------------------------------------------------------------
