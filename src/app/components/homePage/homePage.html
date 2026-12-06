@@ -103,7 +103,7 @@
                   />
                 </td>
                 <td class="colSno">{{ rowIndex + 1 }}</td>
-                <td class="taskTitleCell">{{ formatMaxWords(taskItem.title, 60) }}</td>
+                <td class="taskTitleCell">{{ formatTodayTitleMax43WithSpaces(taskItem.title) }}</td>
                 <td class="taskDescCell">{{ formatDescriptionMax120WithSpaces(taskItem.description || taskItem.desc) }}</td>
                 <td class="colStatus">
                   <span

@@ -39,7 +39,7 @@ export class HomeComponent implements OnInit, OnDestroy {
      2.1 Constants, State & View References
      ------------------------------------------------------------------------ */
   private readonly maxTodayTitleLength = 55;
-  private readonly maxTodayTitleWords = 60;
+  private readonly maxTodayTitleChars = 43;
   private readonly maxDescriptionChars = 120;
   private readonly maxPendingRows = 5;
   private readonly maxNoteLength = 499;
@@ -449,16 +449,15 @@ export class HomeComponent implements OnInit, OnDestroy {
   /* ------------------------------------------------------------------------
      2.7 Date & String Helpers
      ------------------------------------------------------------------------ */
-  formatMaxWords(text: string | null | undefined, maxWords: number = this.maxTodayTitleWords): string {
-    const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!cleaned) {
+  formatTodayTitleMax43WithSpaces(title: string | null | undefined): string {
+    const normalized = String(title || '').replace(/\s+/g, ' ').trim();
+    if (!normalized) {
       return '';
     }
-    const words = cleaned.split(' ');
-    if (words.length <= maxWords) {
-      return cleaned;
+    if (normalized.length <= this.maxTodayTitleChars) {
+      return normalized;
     }
-    return words.slice(0, maxWords).join(' ');
+    return normalized.slice(0, this.maxTodayTitleChars);
   }
 
   formatDescriptionMax120WithSpaces(desc: string | null | undefined): string {
