@@ -26,6 +26,11 @@
 
   <!-- 3. Filter Box -->
   <div class="classicBox filterBox">
+    <div class="mobileFilterHeader">
+      <i class="bi bi-sliders mobileFilterIcon" aria-hidden="true"></i>
+      <span>Filter Reports</span>
+    </div>
+
     <div class="filterGrid">
       <div class="fieldGroup">
         <label for="startDate" class="fieldLabel">From Date</label>
@@ -55,7 +60,7 @@
         />
       </div>
 
-      <div class="fieldGroup">
+      <div class="fieldGroup fieldStatusGroup">
         <label for="statusFilter" class="fieldLabel">Status</label>
         <select
           id="statusFilter"
@@ -106,7 +111,8 @@
       </div>
     </div>
 
-    <div class="tableScroll">
+    <!-- Desktop Table -->
+    <div class="tableScroll desktopTableScroll">
       <table class="dataTable">
         <thead>
           <tr>
@@ -143,6 +149,42 @@
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Mobile Stacked Card Rows (<= 768px) -->
+    <div class="mobileReportCards">
+      <div *ngIf="filteredReports.length === 0" class="mobileEmptyState">
+        <i class="bi bi-file-earmark-text mobileEmptyIcon" aria-hidden="true"></i>
+        <span>No tasks found for this filter.</span>
+      </div>
+
+      <div
+        *ngFor="let reportItem of filteredReports; let rowIndex = index"
+        class="mobileReportCard"
+      >
+        <div class="mobileReportCardHeader">
+          <span class="mobileReportIndex">{{ rowIndex + 1 }}.</span>
+          <span class="mobileReportTitle">{{ reportItem.taskTitle }}</span>
+        </div>
+
+        <div class="mobileReportMetaRow">
+          <div class="mobileReportMetaItem">
+            <span class="mobileMetaLabel">Due Date:</span>
+            <span class="mobileMetaValue">{{ formatDdMmYyyy(reportItem.dueDate) }}</span>
+          </div>
+          <div class="mobileReportMetaItem">
+            <span class="mobileMetaLabel">Status:</span>
+            <span
+              class="mobileStatusText"
+              [class.is-done]="reportItem.status === 'Completed'"
+              [class.is-work]="reportItem.status === 'Working'"
+              [class.is-pend]="reportItem.status === 'Pending'"
+            >
+              {{ reportItem.status }}
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
