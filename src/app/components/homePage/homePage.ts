@@ -18,6 +18,8 @@ export type HomeTaskStatus = 'Pending' | 'Working' | 'Completed';
 export interface HomeTaskItem {
   id: number;
   title: string;
+  description?: string;
+  desc?: string;
   assignedDate: string;
   dueDate: string;
   status: HomeTaskStatus;
@@ -37,6 +39,8 @@ export class HomeComponent implements OnInit, OnDestroy {
      2.1 Constants, State & View References
      ------------------------------------------------------------------------ */
   private readonly maxTodayTitleLength = 55;
+  private readonly maxTodayTitleWords = 60;
+  private readonly maxDescriptionChars = 120;
   private readonly maxPendingRows = 5;
   private readonly maxNoteLength = 499;
   private readonly sessionStorageKey = 'integro_active_user';
@@ -132,9 +136,10 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     this.taskService.getTasks(userId).subscribe({
       next: (items: ApiTaskItem[]) => {
-        const mapped: HomeTaskItem[] = (items || []).map((item) => ({
+        const mapped: HomeTaskItem[] = (items || []).map((item: any) => ({
           id: item.id,
           title: item.title,
+          description: item.description ?? item.desc ?? '',
           assignedDate: item.assignedDate || '',
           dueDate: this.normalizeIsoDate(item.dueDate || ''),
           status: this.normalizeStatus(item.status)
@@ -444,6 +449,29 @@ export class HomeComponent implements OnInit, OnDestroy {
   /* ------------------------------------------------------------------------
      2.7 Date & String Helpers
      ------------------------------------------------------------------------ */
+  formatMaxWords(text: string | null | undefined, maxWords: number = this.maxTodayTitleWords): string {
+    const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!cleaned) {
+      return '';
+    }
+    const words = cleaned.split(' ');
+    if (words.length <= maxWords) {
+      return cleaned;
+    }
+    return words.slice(0, maxWords).join(' ');
+  }
+
+  formatDescriptionMax120WithSpaces(desc: string | null | undefined): string {
+    const normalized = String(desc || '').replace(/\s+/g, ' ').trim();
+    if (!normalized) {
+      return '';
+    }
+    if (normalized.length <= this.maxDescriptionChars) {
+      return normalized;
+    }
+    return normalized.slice(0, this.maxDescriptionChars);
+  }
+
   formatDdMmYyyy(isoDate: string): string {
     if (!isoDate) {
       return '';

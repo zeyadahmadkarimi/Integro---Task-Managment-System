@@ -351,6 +351,11 @@
       word-break: break-word;
     }
 
+    .homeContainer .tableBox .dataTable th.colDesc,
+    .homeContainer .tableBox .dataTable td.taskDescCell {
+      display: none;
+    }
+
   .homeContainer .tableBox .todaysEmptyState,
   .homeContainer .tableBox .queueEmptyState {
     flex: 1 1 auto;
@@ -581,6 +586,37 @@
   .homeContainer .todaysCard .tableBox {
     flex: 1 1 auto;
     min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .homeContainer .todaysCard .tableBox::-webkit-scrollbar {
+    display: none;
+  }
+
+  .homeContainer .todaysCard .tableBox .todaysTable {
+    min-width: 560px;
+    height: 100%;
+  }
+
+  .homeContainer .todaysCard .tableBox .dataTable th.colDesc,
+  .homeContainer .todaysCard .tableBox .dataTable td.taskDescCell {
+    display: table-cell;
+    width: 210px;
+  }
+
+  .homeContainer .todaysCard .tableBox .dataTable td.taskTitleCell,
+  .homeContainer .todaysCard .tableBox .dataTable td.taskDescCell {
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .homeContainer .todaysCard .tableBox .dataTable td.taskTitleCell {
+    width: 170px;
   }
 
   .homeContainer .summaryGrid {

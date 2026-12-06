@@ -87,6 +87,7 @@
                 </th>
                 <th class="colSno">S.No</th>
                 <th>Task Title</th>
+                <th class="colDesc">Description</th>
                 <th class="colStatus">Status</th>
               </tr>
             </thead>
@@ -102,7 +103,8 @@
                   />
                 </td>
                 <td class="colSno">{{ rowIndex + 1 }}</td>
-                <td class="taskTitleCell">{{ taskItem.title }}</td>
+                <td class="taskTitleCell">{{ formatMaxWords(taskItem.title, 60) }}</td>
+                <td class="taskDescCell">{{ formatDescriptionMax120WithSpaces(taskItem.description || taskItem.desc) }}</td>
                 <td class="colStatus">
                   <span
                     [class.statusTextWorking]="taskItem.status === 'Working'"
