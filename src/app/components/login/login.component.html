@@ -1,4 +1,39 @@
 <div class="login-wrapper">
+  <!-- ==================== MODAL ALERT POPUP (ERROR / INFO) ==================== -->
+  <div
+    *ngIf="errorMessage || (infoMessage && !(activeView === 'register' && registerStep === 2))"
+    class="auth-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="errorMessage ? 'Error alert' : 'Information notice'"
+  >
+    <div class="auth-modal-card" [class.is-error]="!!errorMessage" [class.is-info]="!errorMessage && !!infoMessage">
+      <div class="auth-modal-top-bar"></div>
+
+      <div class="auth-modal-body">
+        <div class="auth-modal-icon-badge" aria-hidden="true">
+          <i class="bi" [ngClass]="errorMessage ? 'bi-exclamation-lg' : 'bi-info-lg'"></i>
+        </div>
+
+        <h3 class="auth-modal-title">
+          {{ errorMessage ? 'Sign-in / Verification Notice' : 'Information' }}
+        </h3>
+
+        <p class="auth-modal-message">
+          {{ errorMessage || infoMessage }}
+        </p>
+
+        <button
+          type="button"
+          class="auth-modal-btn"
+          (click)="errorMessage ? clearError() : (infoMessage = '')"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="auth-split-shell">
     <!-- ==================== LEFT SIDE: AUTH PANEL ==================== -->
     <div class="auth-left-panel">
@@ -47,19 +82,6 @@
           <p *ngIf="activeView === 'register' && registerStep === 3" class="step-note">
             Add your country/region and birthdate to personalize your tasks and schedule.
           </p>
-        </div>
-
-        <!-- Inline Notice Strip -->
-        <div *ngIf="errorMessage" class="static-notice error-notice" role="alert">
-          <span>{{ errorMessage }}</span>
-        </div>
-
-        <div
-          *ngIf="infoMessage && !errorMessage && !(activeView === 'register' && registerStep === 2)"
-          class="static-notice info-notice"
-          role="status"
-        >
-          <span>{{ infoMessage }}</span>
         </div>
 
         <!-- ==================== 1. LOGIN ==================== -->
