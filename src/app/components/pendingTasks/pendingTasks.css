@@ -543,8 +543,13 @@
    ========================================================================== */
 @media (max-width: 768px) {
   .pendingPage {
+    height: calc(100dvh - 120px);
     padding-top: 8px;
-    padding-bottom: 20px;
+    padding-bottom: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
   }
 
   .pageHeader {
@@ -556,10 +561,13 @@
   }
 
   .taskListBox {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
     margin-top: 8px;
-    min-height: 368px;
-    max-height: calc(100dvh - 132px);
     padding: 12px;
+    overflow: hidden;
   }
 
   .taskListBox .toolbarControls {
@@ -578,8 +586,12 @@
   }
 
   .taskListBox .tableSection {
+    flex: 1;
+    min-height: 0;
     border: none;
     background: transparent;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .taskListBox .tableSection .tableHeaderWrapper,
