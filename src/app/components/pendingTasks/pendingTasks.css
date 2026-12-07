@@ -557,8 +557,8 @@
 
   .taskListBox {
     margin-top: 8px;
-    min-height: 360px;
-    max-height: calc(100dvh - 140px);
+    min-height: 368px;
+    max-height: calc(100dvh - 132px);
     padding: 12px;
   }
 
