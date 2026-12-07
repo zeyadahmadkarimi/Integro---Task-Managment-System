@@ -625,6 +625,19 @@
 }
 
 @media (max-width: 768px) {
+  .profilePage {
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+
+  .profilePage .profileContainer {
+    margin-top: 6px;
+  }
+
+  .profilePage .profileContainer .pageHeader {
+    display: none;
+  }
+
   .profilePage .profileContainer .summaryGrid .preferencesCard {
     display: none;
   }

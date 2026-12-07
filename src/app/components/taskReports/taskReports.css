@@ -534,22 +534,18 @@
 2. Responsive Rules (Mobile <= 768px Only)
    ========================================================================== */
 @media (max-width: 768px) {
+  .reportsPage {
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+
+  .reportsPage .pageHeader,
   .reportsPage .summaryStrip {
-    grid-template-columns: repeat(2, 1fr);
+    display: none;
   }
 
-  .reportsPage .summaryStrip .summaryCell:nth-child(1),
-  .reportsPage .summaryStrip .summaryCell:nth-child(2) {
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  :host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell:nth-child(1),
-  :host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell:nth-child(2) {
-    border-bottom-color: #27272a;
-  }
-
-  .reportsPage .summaryStrip .summaryCell:nth-child(2n) {
-    border-right: none;
+  .reportsPage .filterBox {
+    margin-top: 6px;
   }
 
   .mobileFilterHeader {
