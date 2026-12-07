@@ -567,7 +567,8 @@
     max-height: 100%;
     margin-top: 8px;
     padding: 12px;
-    overflow: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .taskListBox .toolbarControls {
@@ -595,8 +596,6 @@
     min-height: 0;
     border: none;
     background: transparent;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .taskListBox .tableSection .tableHeaderWrapper,
