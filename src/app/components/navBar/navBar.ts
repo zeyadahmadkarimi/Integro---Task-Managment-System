@@ -1,6 +1,6 @@
 import {
   Component, EventEmitter, Inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges
-} 
+}
 from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -50,7 +50,7 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.themeService.setLightMode();
+    this.themeService.initTheme();
     this.isDarkMode = this.themeService.isDarkMode();
     this.loadLoggedInUserName();
 

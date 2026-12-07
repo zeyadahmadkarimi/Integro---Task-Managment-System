@@ -11,6 +11,10 @@ export class ThemeService {
     this.syncSavedTheme();
   }
 
+  initTheme(): void {
+    this.syncSavedTheme();
+  }
+
   private syncSavedTheme(): void {
     let savedMode: string | null = null;
     try {
