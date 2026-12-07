@@ -459,6 +459,157 @@
 }
 
 /* ==========================================================================
+1.6 Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .profilePage {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .pageHeader {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .pageHeader .pageTitle {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard {
+  background-color: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userAvatar {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userName,
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userJoined strong,
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .activityCard .activityList .activityRow .activityValue,
+:host-context(body.dark-mode) .profilePage .profileCard .cardSubtitle,
+:host-context(body.dark-mode) .profilePage .profileCard .sectionTitle {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userEmail,
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userJoined,
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .activityCard .activityList .activityRow .activityLabel {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .userSummaryCard .userDetails .userBio,
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .preferencesCard .checkboxList .checkboxItem {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .profilePage .profileContainer .summaryGrid .activityCard .activityList .activityRow {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .mobilePersonalForm .dobGroupLabel,
+:host-context(body.dark-mode) .profilePage .profileCard .formField label {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .formField input,
+:host-context(body.dark-mode) .profilePage .profileCard .formField select {
+  background-color: #0a0a0a;
+  border-color: #3f3f46;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .formField input:focus,
+:host-context(body.dark-mode) .profilePage .profileCard .formField select:focus {
+  border-color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .formField input:disabled,
+:host-context(body.dark-mode) .profilePage .profileCard .formField input[readonly] {
+  background-color: #18181b;
+  color: #71717a;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .showPasswordCheckbox {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .showPasswordCheckbox.disabledText {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .passwordRules .ruleItem.valid {
+  color: #4ade80;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .passwordRules .ruleItem.valid i {
+  color: #4ade80;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .passwordRules .ruleItem.invalid {
+  color: #f87171;
+}
+
+:host-context(body.dark-mode) .profilePage .profileCard .passwordRules .ruleItem.invalid i {
+  color: #f87171;
+}
+
+:host-context(body.dark-mode) .profilePage .btnPrimary {
+  background-color: #27272a;
+  color: #ffffff;
+  border: 1px solid #52525b;
+}
+
+:host-context(body.dark-mode) .profilePage .btnPrimary:hover {
+  background-color: #3f3f46;
+  border-color: #71717a;
+}
+
+:host-context(body.dark-mode) .profilePage .btnSecondary {
+  background-color: #18181b;
+  color: #e4e4e7;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .profilePage .btnSecondary:hover {
+  background-color: #27272a;
+  color: #ffffff;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox {
+  background-color: #121212;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalHeader {
+  background-color: #18181b;
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalHeader .modalTitle,
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalHeader .modalCloseBtn:hover {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalHeader .modalCloseBtn {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalBody {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .profilePage .modalBackdrop .modalBox .modalFooter {
+  border-top-color: #27272a;
+}
+
+/* ==========================================================================
 2. Responsive Rules
    ========================================================================== */
 @media (max-width: 1024px) {

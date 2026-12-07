@@ -67,6 +67,28 @@
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .left-sidebar {
+  background-color: #121212;
+  border-right-color: #27272a;
+}
+
+:host-context(body.dark-mode) .sidebar-link {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .sidebar-link:hover {
+  background-color: #1c1c1e;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .sidebar-link.active-link {
+  background-color: #27272a;
+  color: #ffffff;
+}
+
 @media (max-width: 820px) {
   .left-sidebar,
   .left-sidebar.mobile-open {

@@ -4,7 +4,23 @@ body {
   padding: 0;
   background-color: #f4f6f9;
   color: #1e293b;
+  color-scheme: light;
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+body.dark-mode {
+  background-color: #000000;
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+body.dark-mode .portal-shell,
+body.dark-mode .portal-body,
+body.dark-mode .main-content-area,
+body.dark-mode .content-wrapper,
+body.dark-mode .page-container {
+  background-color: #000000;
+  color: #ffffff;
 }
 
 @media (max-width: 820px) {

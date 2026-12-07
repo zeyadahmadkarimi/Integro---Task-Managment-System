@@ -404,6 +404,141 @@
   }
 
 /* ==========================================================================
+1.5 Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .pendingPage {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .pageHeader {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .pageHeader .pageTitle {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .taskListBox {
+  background-color: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup .countBadge {
+  color: #e4e4e7;
+  background-color: #27272a;
+}
+
+:host-context(body.dark-mode) .taskListBox .boxTitleGroup .selectionStatus {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .selectionActions .completeBtn,
+:host-context(body.dark-mode) .selectionActions .iconActionBtn {
+  background-color: #18181b;
+  color: #f4f4f5;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .selectionActions .completeBtn:hover,
+:host-context(body.dark-mode) .selectionActions .iconActionBtn:hover {
+  background-color: #27272a;
+  border-color: #52525b;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .searchLeadingIcon {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput {
+  color: #ffffff;
+  background-color: #0a0a0a;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput::placeholder {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput:focus,
+:host-context(body.dark-mode) .taskListBox .toolbarControls .searchInput:focus-visible {
+  border-color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .toolIconBtn {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .toolIconBtn:hover {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .toolIconBtn.is-open,
+:host-context(body.dark-mode) .toolIconBtn.is-sorted {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .sortPopoverMenu {
+  background-color: #18181b;
+  border-color: #3f3f46;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+}
+
+:host-context(body.dark-mode) .sortMenuOption {
+  color: #f4f4f5;
+}
+
+:host-context(body.dark-mode) .sortMenuOption:hover {
+  background-color: #27272a;
+}
+
+:host-context(body.dark-mode) .sortMenuOption.is-selected {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection {
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .tableHeaderWrapper,
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable th {
+  background-color: #0a0a0a;
+  color: #e4e4e7;
+  border-bottom-color: #27272a;
+  border-right-color: #27272a;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable td {
+  border-bottom-color: #27272a;
+  border-right-color: #27272a;
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable tbody tr:hover {
+  background-color: #18181b;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .titleCell {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .taskTable .descriptionCell {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .emptyStateBox .emptyIcon {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .taskListBox .tableSection .emptyStateBox .emptyLabel {
+  color: #a1a1aa;
+}
+
+/* ==========================================================================
 2. Responsive Rules (Mobile Card Style <= 768px)
    ========================================================================== */
 @media (max-width: 768px) {
@@ -560,5 +695,39 @@
     text-align: justify;
     text-justify: inter-word;
     overflow-wrap: break-word;
+  }
+
+  :host-context(body.dark-mode) .mobileSelectLabel {
+    color: #e4e4e7;
+  }
+
+  :host-context(body.dark-mode) .mobileTaskCard {
+    background-color: #18181b;
+    border-color: #27272a;
+  }
+
+  :host-context(body.dark-mode) .mobileTaskCard.is-selected {
+    border-color: #a1a1aa;
+    background-color: #222226;
+  }
+
+  :host-context(body.dark-mode) .mobileCardIndex {
+    color: #d4d4d8;
+  }
+
+  :host-context(body.dark-mode) .mobileCardTitle {
+    color: #ffffff;
+  }
+
+  :host-context(body.dark-mode) .mobileCardDateLabel {
+    color: #a1a1aa;
+  }
+
+  :host-context(body.dark-mode) .mobileCardDate {
+    color: #e4e4e7;
+  }
+
+  :host-context(body.dark-mode) .mobileCardDesc {
+    color: #d4d4d8;
   }
 }

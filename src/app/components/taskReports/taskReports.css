@@ -385,6 +385,152 @@
 }
 
 /* ==========================================================================
+1.6 Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .reportsPage {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .pageHeader {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .pageHeader .pageTitle {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .summaryStrip {
+  background-color: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell {
+  border-right-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell .summaryTitle {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell .summaryNum,
+:host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell .numDone,
+:host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell .numPend {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .classicBox,
+:host-context(body.dark-mode) .reportsPage .filterBox {
+  background-color: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldLabel {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldInput,
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldSelect {
+  color: #ffffff;
+  background-color: #0a0a0a;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldSelect {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='%23e4e4e7'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldInput:focus,
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldSelect:focus,
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldInput:focus-visible,
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldGroup .fieldSelect:focus-visible {
+  border-color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldActions .btnReset {
+  color: #e4e4e7;
+  background-color: #18181b;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .reportsPage .filterBox .filterGrid .fieldActions .btnReset:hover {
+  background-color: #27272a;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .boxTitleInline {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .boxTitleInline .badgeNum {
+  color: #e4e4e7;
+  background-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .toolbarRight .btnAction {
+  color: #ffffff;
+  background-color: #27272a;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .toolbarRight .btnAction:hover:not(:disabled) {
+  background-color: #3f3f46;
+  border-color: #71717a;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .toolbarRight .btnIconAction {
+  color: #e4e4e7;
+  background-color: #18181b;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .boxHeaderFlex .toolbarRight .btnIconAction:hover:not(:disabled) {
+  background-color: #27272a;
+  color: #ffffff;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll {
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable th {
+  background-color: #0a0a0a;
+  color: #e4e4e7;
+  border-bottom-color: #27272a;
+  border-right-color: #27272a;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable td {
+  border-bottom-color: #27272a;
+  border-right-color: #27272a;
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable tbody tr:not(.emptyRow):hover {
+  background-color: #18181b;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .titleCol {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .colSt .statusTag,
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .colSt .tagDone,
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .colSt .tagWork,
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .colSt .tagPend {
+  color: #f4f4f5;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .emptyRow .emptyMsg,
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .emptyRow .emptyMsg .emptyBox {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .reportsPage .tableBox .tableScroll .dataTable .emptyRow .emptyMsg .emptyBox .emptyIcon {
+  color: #71717a;
+}
+
+/* ==========================================================================
 2. Responsive Rules (Mobile <= 768px Only)
    ========================================================================== */
 @media (max-width: 768px) {
@@ -395,6 +541,11 @@
   .reportsPage .summaryStrip .summaryCell:nth-child(1),
   .reportsPage .summaryStrip .summaryCell:nth-child(2) {
     border-bottom: 1px solid #e5e7eb;
+  }
+
+  :host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell:nth-child(1),
+  :host-context(body.dark-mode) .reportsPage .summaryStrip .summaryCell:nth-child(2) {
+    border-bottom-color: #27272a;
   }
 
   .reportsPage .summaryStrip .summaryCell:nth-child(2n) {
@@ -413,10 +564,19 @@
     color: #111827;
   }
 
+  :host-context(body.dark-mode) .mobileFilterHeader {
+    border-bottom-color: #27272a;
+    color: #ffffff;
+  }
+
   .mobileFilterIcon {
     font-size: 14px;
     color: #1e3a8a;
     line-height: 1;
+  }
+
+  :host-context(body.dark-mode) .mobileFilterIcon {
+    color: #e4e4e7;
   }
 
   .reportsPage .filterBox .filterGrid {
@@ -487,6 +647,11 @@
     box-sizing: border-box;
   }
 
+  :host-context(body.dark-mode) .mobileReportCard {
+    background-color: #18181b;
+    border-color: #27272a;
+  }
+
   .mobileReportCardHeader {
     display: flex;
     align-items: flex-start;
@@ -502,6 +667,10 @@
     flex-shrink: 0;
   }
 
+  :host-context(body.dark-mode) .mobileReportIndex {
+    color: #d4d4d8;
+  }
+
   .mobileReportTitle {
     flex: 1;
     min-width: 0;
@@ -510,6 +679,10 @@
     color: #111827;
     line-height: 1.38;
     word-break: break-word;
+  }
+
+  :host-context(body.dark-mode) .mobileReportTitle {
+    color: #ffffff;
   }
 
   .mobileReportMetaRow {
@@ -532,10 +705,19 @@
     color: #64748b;
   }
 
+  :host-context(body.dark-mode) .mobileMetaLabel {
+    color: #a1a1aa;
+  }
+
   .mobileMetaValue,
   .mobileStatusText {
     font-weight: 600;
     color: #1f2937;
+  }
+
+  :host-context(body.dark-mode) .mobileMetaValue,
+  :host-context(body.dark-mode) .mobileStatusText {
+    color: #f4f4f5;
   }
 
   .mobileEmptyState {
@@ -553,9 +735,17 @@
     text-align: center;
   }
 
+  :host-context(body.dark-mode) .mobileEmptyState {
+    color: #a1a1aa;
+  }
+
   .mobileEmptyIcon {
     font-size: 46px;
     line-height: 1;
     color: #9ca3af;
+  }
+
+  :host-context(body.dark-mode) .mobileEmptyIcon {
+    color: #71717a;
   }
 }

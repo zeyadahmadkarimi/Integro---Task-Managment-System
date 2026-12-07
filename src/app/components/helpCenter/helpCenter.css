@@ -284,6 +284,122 @@
   color: #4b5563;
 }
 
+/* Dark Mode Overrides (Pure Neutral Black & Grey, No !important) */
+:host-context(body.dark-mode) .helpContainer {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .pageHeader {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .pageHeader h2 {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .helpPanel {
+  background: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .tabBar {
+  background: #0a0a0a;
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .tabButton {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .tabButton:hover:not(.isActive) {
+  color: #ffffff;
+  background: #18181b;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .tabButton.isActive {
+  color: #ffffff;
+  background: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .tabButton.isActive::after {
+  background: #121212;
+}
+
+:host-context(body.dark-mode) .contentPanel {
+  background: #121212;
+}
+
+:host-context(body.dark-mode) .sectionSummary {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .faqAccordionItem {
+  background: #18181b;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .faqAccordionItem[open] {
+  background: #141414;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .faqSummary {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .faqSummary:hover {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .faqArrow {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .faqAccordionItem[open] .faqArrow {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .faqAnswer {
+  color: #d4d4d8;
+  border-top-color: #27272a;
+}
+
+:host-context(body.dark-mode) .guideCard,
+:host-context(body.dark-mode) .contactCard,
+:host-context(body.dark-mode) .mailChecklistCard {
+  background: #18181b;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .stepNumber {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .guideHeader h4,
+:host-context(body.dark-mode) .mailChecklistCard h4 {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .guideDescription,
+:host-context(body.dark-mode) .mailChecklistCard ul {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .contactRow {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .contactLabel {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .contactValue,
+:host-context(body.dark-mode) .contactValue a {
+  color: #ffffff;
+}
+
 @media (max-width: 768px) {
   .tabBar {
     padding: 6px 8px 0 8px;

@@ -348,6 +348,7 @@
     }
 
     .homeContainer .tableBox .dataTable .taskTitleCell {
+      color: #1f2937;
       word-break: break-word;
     }
 
@@ -543,6 +544,174 @@
         }
 
 /* ==========================================================================
+1.7 Pure Neutral Black & Grey Dark Mode (No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .homeContainer {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard,
+:host-context(body.dark-mode) .homeContainer .card {
+  background: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryIcon {
+  background: #0a0a0a;
+  border-color: #27272a;
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryTitle {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .summaryGrid .summaryCard .summaryTextBlock .summaryValue {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .homeContainer .card .cardTop .headingWithCount .cardTitle {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .homeContainer .card .cardTop .headingWithCount .countPill {
+  background: #18181b;
+  color: #e4e4e7;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .selectionHint {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkAction {
+  background: #18181b;
+  color: #f4f4f5;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkAction:hover {
+  background: #27272a;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .homeContainer .todaysCard .bulkToolbar .btnBulkPrimary {
+  background: #18181b;
+  color: #ffffff;
+  border-color: #71717a;
+}
+
+:host-context(body.dark-mode) .homeContainer .queueCard .cardFooterAction {
+  border-top-color: #27272a;
+}
+
+:host-context(body.dark-mode) .homeContainer .queueCard .cardFooterAction .linkOpenPage {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable th,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable td {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable th {
+  background: #0a0a0a;
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable tbody tr:hover {
+  background: #1c1c1e;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable th.colSno,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable td.colSno {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable td.taskTitleCell,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable td.taskDescCell,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .colQueueDate,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .colQueueStatus,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .colStatus {
+  color: #f4f4f5;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .statusTextWorking,
+:host-context(body.dark-mode) .homeContainer .tableBox .dataTable .statusTextPending {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .todaysEmptyIcon,
+:host-context(body.dark-mode) .homeContainer .tableBox .queueEmptyIcon,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyIcon {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .homeContainer .tableBox .emptyText,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty,
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesEmpty .quickNotesEmptyText {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput {
+  color: #ffffff;
+  background: #0a0a0a;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput::placeholder {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .quickNoteInput:focus {
+  background: #141414;
+  border-color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote {
+  background: #0a0a0a;
+  border-color: #3f3f46;
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnVoiceNote.listening {
+  background: #27272a;
+  border-color: #a1a1aa;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave {
+  background: #0a0a0a;
+  border-color: #3f3f46;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNoteForm .btnNoteSave:hover {
+  background: #27272a;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem {
+  border-top-color: #27272a;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem:last-child {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteTextBox {
+  color: #f4f4f5;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .homeContainer .quickNoteCard .quickNotesList .quickNoteItem .quickNoteActionCell .btnNoteRemove:hover {
+  color: #ffffff;
+}
+
+/* ==========================================================================
 2. Responsive Rules
    ========================================================================== */
 @media (max-width: 1080px) {
@@ -630,6 +799,11 @@
     top: 0;
     z-index: 2;
     background: #f9fafb;
+  }
+
+  :host-context(body.dark-mode) .homeContainer .todaysCard .tableBox .dataTable th {
+    background: #0a0a0a;
+    color: #a1a1aa;
   }
 
   .homeContainer .todaysCard .tableBox .dataTable th.colCheck,
@@ -724,6 +898,11 @@
     top: 0;
     z-index: 2;
     background: #f9fafb;
+  }
+
+  :host-context(body.dark-mode) .homeContainer .queueCard .tableBox .queueTable th {
+    background: #0a0a0a;
+    color: #a1a1aa;
   }
 
   .homeContainer .queueCard .tableBox .queueTable th.colSno,

@@ -389,6 +389,161 @@
   color: #6b7280;
 }
 
+/* ==========================================================================
+   Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
+   ========================================================================== */
+:host-context(body.dark-mode) .tasks-page {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .page-header {
+  border-bottom-color: #27272a;
+}
+
+:host-context(body.dark-mode) .page-title,
+:host-context(body.dark-mode) .box-title,
+:host-context(body.dark-mode) .box-title-inline {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .badge-num {
+  color: #e4e4e7;
+  background-color: #27272a;
+}
+
+:host-context(body.dark-mode) .popup-backdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+:host-context(body.dark-mode) .popup-box {
+  background-color: #121212;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+
+:host-context(body.dark-mode) .popup-head {
+  background-color: #18181b;
+  border-bottom-color: #27272a;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .popup-close {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .popup-key {
+  color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .popup-foot {
+  border-top-color: #27272a;
+}
+
+:host-context(body.dark-mode) .classic-box {
+  background-color: #121212;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .input-group label {
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .input-group input,
+:host-context(body.dark-mode) .input-group select,
+:host-context(body.dark-mode) .input-group textarea,
+:host-context(body.dark-mode) .tool-select,
+:host-context(body.dark-mode) .tool-search,
+:host-context(body.dark-mode) .row-select {
+  color: #ffffff;
+  background-color: #0a0a0a;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .input-group input::placeholder,
+:host-context(body.dark-mode) .input-group textarea::placeholder,
+:host-context(body.dark-mode) .tool-search::placeholder {
+  color: #71717a;
+}
+
+:host-context(body.dark-mode) .input-group input:focus,
+:host-context(body.dark-mode) .input-group select:focus,
+:host-context(body.dark-mode) .input-group textarea:focus {
+  border-color: #a1a1aa;
+}
+
+:host-context(body.dark-mode) .date-cal-btn {
+  background-color: #18181b;
+  border-left-color: #3f3f46;
+  color: #e4e4e7;
+}
+
+:host-context(body.dark-mode) .date-cal-btn:hover {
+  background-color: #27272a;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .btn-save {
+  background-color: #27272a;
+  color: #ffffff;
+  border-color: #52525b;
+}
+
+:host-context(body.dark-mode) .btn-save:hover {
+  background-color: #3f3f46;
+  border-color: #71717a;
+}
+
+:host-context(body.dark-mode) .btn-cancel,
+:host-context(body.dark-mode) .btn-act {
+  background-color: #18181b;
+  color: #e4e4e7;
+  border-color: #3f3f46;
+}
+
+:host-context(body.dark-mode) .btn-cancel:hover,
+:host-context(body.dark-mode) .btn-act:hover {
+  background-color: #27272a;
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .btn-del {
+  color: #f87171;
+  border-color: #522b2b;
+  background-color: #1c1414;
+}
+
+:host-context(body.dark-mode) .btn-del:hover {
+  background-color: #291a1a;
+  border-color: #7f3b3b;
+}
+
+:host-context(body.dark-mode) .data-table th {
+  background-color: #0a0a0a;
+  color: #e4e4e7;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .data-table td {
+  color: #e4e4e7;
+  border-color: #27272a;
+}
+
+:host-context(body.dark-mode) .data-table tbody tr:hover {
+  background-color: #18181b;
+}
+
+:host-context(body.dark-mode) .title-col {
+  color: #ffffff;
+}
+
+:host-context(body.dark-mode) .desc-col {
+  color: #d4d4d8;
+}
+
+:host-context(body.dark-mode) .empty-msg {
+  color: #a1a1aa;
+}
+
 @media (max-width: 768px) {
   .box-title,
   .box-title-inline {
