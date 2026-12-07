@@ -520,6 +520,15 @@
 2. Responsive Rules (Mobile <= 768px Only)
    ========================================================================== */
 @media (max-width: 768px) {
+  .completedPage {
+    padding-top: 8px;
+    padding-bottom: 20px;
+  }
+
+  .pageHeader {
+    display: none;
+  }
+
   .listBoxTall .boxHeaderFlex .toolbarRight .btnTrashIcon,
   .listBoxTall .boxHeaderFlex .toolbarRight .toolSelect,
   .listBoxTall .boxHeaderFlex .toolbarRight .toolSearch,
