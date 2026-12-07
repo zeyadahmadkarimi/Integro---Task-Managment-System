@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -14,6 +14,7 @@ import { CompletedTasksComponent } from './components/completedTasks/completedTa
 import { TaskReportsComponent } from './components/taskReports/taskReports';
 import { ProfileComponent } from './components/profilePage/profilePage';
 import { HelpCenter } from './components/helpCenter/helpCenter';
+import { ServiceWorkerModule } from '@angular/service-worker';
 
 @NgModule({
   declarations: [
@@ -32,7 +33,15 @@ import { HelpCenter } from './components/helpCenter/helpCenter';
   imports: [
     BrowserModule,
     FormsModule,
-    AppRoutingModule
+    AppRoutingModule,
+    
+      ServiceWorkerModule.register('ngsw-worker.js', {
+        enabled: !isDevMode(),
+        // Register the ServiceWorker as soon as the application is stable
+        // or after 30 seconds (whichever comes first).
+        registrationStrategy: 'registerWhenStable:30000'
+      })
+    
   ],
   providers: [],
   bootstrap: [AppComponent]
