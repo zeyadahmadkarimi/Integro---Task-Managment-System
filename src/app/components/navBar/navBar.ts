@@ -40,6 +40,7 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
     { label: 'Home', icon: 'bi-house-door', route: '/homePage', exact: true },
     { label: 'Tasks', icon: 'bi-list-check', route: '/tasks' },
     { label: 'Pending', icon: 'bi-hourglass-split', route: '/pendingTasks' },
+    { label: 'Completed', icon: 'bi-check2-square', route: '/completedTasks' },
     { label: 'Reports', icon: 'bi-bar-chart-line', route: '/taskReports' },
     { label: 'Profile', icon: 'bi-person-circle', route: '/profilePage' }
   ];
@@ -59,6 +60,7 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(() => {
         this.isDarkMode = this.themeService.isDarkMode();
         this.loadLoggedInUserName();
+        this.scrollToTopOnRouteChange();
       });
   }
 
@@ -71,6 +73,33 @@ export class NavbarComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
     this.routerSub = null;
+  }
+
+  private scrollToTopOnRouteChange(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
+      const scrollableSelectors = [
+        '.portal-main',
+        '.portal-content',
+        '.main-content',
+        '.content-area',
+        '.page-container'
+      ];
+
+      scrollableSelectors.forEach((selector) => {
+        document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+          el.scrollTop = 0;
+          el.scrollLeft = 0;
+        });
+      });
+    });
   }
 
   private loadLoggedInUserName(): void {

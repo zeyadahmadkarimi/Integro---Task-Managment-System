@@ -542,11 +542,21 @@
 2. Responsive Rules (Mobile Card Style <= 768px)
    ========================================================================== */
 @media (max-width: 768px) {
+  .pendingPage {
+    padding-top: 8px;
+    padding-bottom: 20px;
+  }
+
+  .pageHeader {
+    display: none;
+  }
+
   .desktopSelectionActions {
     display: none;
   }
 
   .taskListBox {
+    margin-top: 8px;
     min-height: 360px;
     max-height: calc(100dvh - 140px);
     padding: 12px;
