@@ -727,8 +727,8 @@
 
 @media (max-width: 640px) {
   .homeContainer {
-    padding-top: 55px;
-    padding-bottom: 55px;
+    padding-top: 18px;
+    padding-bottom: 18px;
   }
 
   .homeContainer .todaysCard {
