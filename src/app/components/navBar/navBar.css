@@ -1,3 +1,4 @@
+
 .top-navbar {
   box-sizing: border-box;
   width: 100%;
@@ -11,7 +12,7 @@
   padding-right: 20px;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 200;
   overflow: hidden;
 }
 
@@ -25,7 +26,7 @@
 }
 
 .brand-box {
-  width: 180px;
+  width: 220px;
   height: 100%;
   background-color: #f8fafc;
   border-right: 1px solid #d1d5db;
@@ -38,16 +39,7 @@
   flex-shrink: 0;
 }
 
-:host-context(.portal-shell.sidebar-collapsed) .brand-box {
-  width: 68px;
-  justify-content: center;
-  padding: 0;
-}
-
-:host-context(.portal-shell.sidebar-collapsed) .brand-name {
-  display: none;
-}
-
+/* BRAND ALWAYS REMAINS UNCHANGED */
 .brand-icon {
   display: block;
   flex-shrink: 0;
@@ -110,13 +102,10 @@
   border-color: #fca5a5;
 }
 
-.mobile-bottom-nav {
-  display: none;
-}
+/* =========================================
+   DARK MODE
+   ========================================= */
 
-/* ==========================================================================
-   Dark Mode Overrides (Pure Neutral Black & Grey, No Blue Tint, No !important)
-   ========================================================================== */
 :host-context(body.dark-mode) .top-navbar {
   background-color: #121212;
   border-bottom-color: #27272a;
@@ -159,7 +148,12 @@
   color: #fca5a5;
 }
 
+/* =========================================
+   MOBILE
+   ========================================= */
+
 @media (max-width: 820px) {
+
   .top-navbar {
     position: fixed;
     top: 0;
@@ -190,7 +184,7 @@
   }
 
   .sidebar-toggle-btn {
-    display: none;
+    display: inline-flex;
   }
 
   .navbar-right {
@@ -207,99 +201,11 @@
     font-size: 16px;
   }
 
-  .mobile-bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 62px;
-    background-color: #ffffff;
-    border-top: 1px solid #d1d5db;
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    justify-content: space-between;
-    padding: 0 10px env(safe-area-inset-bottom, 0px) 10px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
-    z-index: 200;
-    box-sizing: border-box;
-  }
-
-  .mobile-bottom-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .mobile-nav-item,
-  .mobile-nav-item:focus,
-  .mobile-nav-item:focus-visible,
-  .mobile-nav-item:active,
-  .mobile-nav-item.active {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 4px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    text-decoration: none;
-    color: #4b5563;
-    white-space: nowrap;
-    border: none;
-    outline: none;
-    box-shadow: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .mobile-nav-icon,
-  .mobile-nav-label {
-    border: none;
-    outline: none;
-    box-shadow: none;
-  }
-
-  .mobile-nav-icon {
-    font-size: 24px;
-    height: 24px;
-    line-height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .mobile-nav-label {
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 1.15;
-  }
-
-  .mobile-nav-item.active {
-    color: #1d4ed8;
-    font-weight: 600;
-  }
-
   :host-context(body.dark-mode) .top-navbar {
     background-color: #121212;
   }
 
   :host-context(body.dark-mode) .brand-box {
     background-color: transparent;
-  }
-
-  :host-context(body.dark-mode) .mobile-bottom-nav {
-    background-color: #121212;
-    border-top-color: #27272a;
-  }
-
-  :host-context(body.dark-mode) .mobile-nav-item {
-    color: #a1a1aa;
-  }
-
-  :host-context(body.dark-mode) .mobile-nav-item.active {
-    color: #ffffff;
   }
 }

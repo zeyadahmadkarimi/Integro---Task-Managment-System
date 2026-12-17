@@ -1,73 +1,252 @@
-<aside class="left-sidebar" [class.mobile-open]="isMobileOpen">
-  <nav class="sidebar-nav" aria-label="Primary Navigation">
+
+<aside
+  class="left-sidebar"
+  [class.mobile-open]="isMobileOpen"
+>
+  <nav class="sidebar-nav">
+
+    <!-- DASHBOARD -->
     <a
       routerLink="/homePage"
       routerLinkActive="active-link"
       class="sidebar-link"
       (click)="onOptionClick()"
     >
-      <i class="bi bi-house-door nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Home</span>
+      <i class="bi bi-house-door nav-icon"></i>
+      <span class="nav-label">Dashboard</span>
     </a>
 
-    <a
-      routerLink="/tasks"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-list-check nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Tasks</span>
-    </a>
+    <!-- TASK MANAGEMENT -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'tasks'"
+        [attr.aria-expanded]="expandedMenu === 'tasks'"
+        (click)="toggleMenu('tasks')"
+      >
+        <i class="bi bi-list-check nav-icon"></i>
+        <span class="nav-label">Task Management</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
 
-    <a
-      routerLink="/pendingTasks"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-hourglass-split nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Pending Tasks</span>
-    </a>
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'tasks'">
 
-    <a
-      routerLink="/completedTasks"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-check2-square nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Completed Tasks</span>
-    </a>
+        <a routerLink="/tasks" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-list-ul nav-icon"></i>
+          <span class="nav-label">Tasks</span>
+        </a>
 
-    <a
-      routerLink="/taskReports"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-bar-chart-line nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Task Reports</span>
-    </a>
+        <a routerLink="/pendingTasks" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-hourglass-split nav-icon"></i>
+          <span class="nav-label">Pending Tasks</span>
+        </a>
 
-    <a
-      routerLink="/helpCenter"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-question-circle nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Help Center</span>
-    </a>
+        <a routerLink="/completedTasks" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-check2-square nav-icon"></i>
+          <span class="nav-label">Completed Tasks</span>
+        </a>
 
-    <a
-      routerLink="/profilePage"
-      routerLinkActive="active-link"
-      class="sidebar-link"
-      (click)="onOptionClick()"
-    >
-      <i class="bi bi-person-circle nav-icon" aria-hidden="true"></i>
-      <span class="nav-label">Profile</span>
-    </a>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-calendar3 nav-icon"></i>
+          <span class="nav-label">Calendar</span>
+        </button>
+
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-kanban nav-icon"></i>
+          <span class="nav-label">Kanban Board</span>
+        </button>
+
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-star nav-icon"></i>
+          <span class="nav-label">Favorites</span>
+        </button>
+
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-trash nav-icon"></i>
+          <span class="nav-label">Trash / Recovery</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'projects'"
+        [attr.aria-expanded]="expandedMenu === 'projects'"
+        (click)="toggleMenu('projects')"
+      >
+        <i class="bi bi-folder2 nav-icon"></i>
+        <span class="nav-label">Projects</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
+
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'projects'">
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-folder nav-icon"></i>
+          <span class="nav-label">All Projects</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-plus-circle nav-icon"></i>
+          <span class="nav-label">Create Project</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-grid nav-icon"></i>
+          <span class="nav-label">Project Overview</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- COLLABORATION -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'collaboration'"
+        [attr.aria-expanded]="expandedMenu === 'collaboration'"
+        (click)="toggleMenu('collaboration')"
+      >
+        <i class="bi bi-people nav-icon"></i>
+        <span class="nav-label">Collaboration</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
+
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'collaboration'">
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-people nav-icon"></i>
+          <span class="nav-label">Teams & Members</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-person-check nav-icon"></i>
+          <span class="nav-label">Task Assignment</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-chat-dots nav-icon"></i>
+          <span class="nav-label">Comments & Discussions</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-paperclip nav-icon"></i>
+          <span class="nav-label">File Attachments</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PRODUCTIVITY -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'productivity'"
+        [attr.aria-expanded]="expandedMenu === 'productivity'"
+        (click)="toggleMenu('productivity')"
+      >
+        <i class="bi bi-graph-up nav-icon"></i>
+        <span class="nav-label">Productivity</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
+
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'productivity'">
+        <a routerLink="/taskReports" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-bar-chart-line nav-icon"></i>
+          <span class="nav-label">Task Reports</span>
+        </a>
+
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-clock-history nav-icon"></i>
+          <span class="nav-label">Activity Log</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-pie-chart nav-icon"></i>
+          <span class="nav-label">Analytics</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-speedometer2 nav-icon"></i>
+          <span class="nav-label">Workload Management</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-trophy nav-icon"></i>
+          <span class="nav-label">Achievements</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-bell nav-icon"></i>
+          <span class="nav-label">Notifications</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI WORKSPACE -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'ai'"
+        [attr.aria-expanded]="expandedMenu === 'ai'"
+        (click)="toggleMenu('ai')"
+      >
+        <i class="bi bi-robot nav-icon"></i>
+        <span class="nav-label">AI Workspace</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
+
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'ai'">
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-chat-square-text nav-icon"></i>
+          <span class="nav-label">AI Assistant</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-pencil-square nav-icon"></i>
+          <span class="nav-label">Description Generator</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-diagram-3 nav-icon"></i>
+          <span class="nav-label">Task Breakdown</span>
+        </button>
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-calendar-check nav-icon"></i>
+          <span class="nav-label">Smart Scheduling</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ACCOUNT & SUPPORT -->
+    <div class="sidebar-group">
+      <button
+        type="button"
+        class="sidebar-link menu-trigger"
+        [class.menu-active]="expandedMenu === 'account'"
+        [attr.aria-expanded]="expandedMenu === 'account'"
+        (click)="toggleMenu('account')"
+      >
+        <i class="bi bi-gear nav-icon"></i>
+        <span class="nav-label">Account & Support</span>
+        <i class="bi bi-chevron-down menu-arrow"></i>
+      </button>
+
+      <div class="sidebar-submenu" [class.open]="expandedMenu === 'account'">
+        <a routerLink="/helpCenter" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-question-circle nav-icon"></i>
+          <span class="nav-label">Help Center</span>
+        </a>
+
+        <button type="button" class="sidebar-link placeholder-link" (click)="onOptionClick()">
+          <i class="bi bi-sliders nav-icon"></i>
+          <span class="nav-label">Settings</span>
+        </button>
+
+        <a routerLink="/profilePage" routerLinkActive="active-link"
+           class="sidebar-link" (click)="onOptionClick()">
+          <i class="bi bi-person-circle nav-icon"></i>
+          <span class="nav-label">Profile</span>
+        </a>
+      </div>
+    </div>
+
   </nav>
 </aside>
