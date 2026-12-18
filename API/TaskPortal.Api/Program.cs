@@ -21,9 +21,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularClient", policy =>
     {
-        policy.SetIsOriginAllowed(origin =>
+        policy
+            .SetIsOriginAllowed(origin =>
                 !string.IsNullOrWhiteSpace(origin) &&
                 (
+                    // Angular Local Development
                     origin.Equals(
                         "http://localhost:4200",
                         StringComparison.OrdinalIgnoreCase
@@ -34,6 +36,18 @@ builder.Services.AddCors(options =>
                         StringComparison.OrdinalIgnoreCase
                     ) ||
 
+                    // Current Angular Development Port
+                    origin.Equals(
+                        "http://localhost:60229",
+                        StringComparison.OrdinalIgnoreCase
+                    ) ||
+
+                    origin.Equals(
+                        "https://localhost:60229",
+                        StringComparison.OrdinalIgnoreCase
+                    ) ||
+
+                    // Production Frontend Domains
                     origin.Equals(
                         "https://www.integrodesk.tech",
                         StringComparison.OrdinalIgnoreCase
@@ -44,6 +58,7 @@ builder.Services.AddCors(options =>
                         StringComparison.OrdinalIgnoreCase
                     ) ||
 
+                    // Vercel Deployments
                     origin.EndsWith(
                         ".vercel.app",
                         StringComparison.OrdinalIgnoreCase
@@ -66,6 +81,7 @@ using (var scope = app.Services.CreateScope())
 // Middleware Configuration
 app.UseHttpsRedirection();
 
+// CORS must run before Authorization
 app.UseCors("AngularClient");
 
 app.UseAuthorization();

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaskPortal.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7eb8ccdcb0a366bf79595e17249e1c40d95bcb76")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1a95d192baccb4c4a594740dec928824a31c1e2f")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaskPortal.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaskPortal.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
