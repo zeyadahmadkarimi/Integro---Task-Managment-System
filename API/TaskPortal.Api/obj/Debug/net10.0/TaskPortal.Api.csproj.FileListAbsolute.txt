@@ -104,3 +104,16 @@ E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\ru\Microsoft.Code
 E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
 E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
 E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\TaskPortal.Api.staticwebassets.runtime.json
+E:\Task Manager - College\API\TaskPortal.Api\bin\Debug\net10.0\TaskPortal.Api.runtimeconfig.dev.json
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\scopedcss\scopedcss.cache
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\compressed\zm0lfrv584-{0}-rjdcloqhyr-rjdcloqhyr.gz
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\compressed\yziqyie0y3-{0}-jtnz7sle5r-jtnz7sle5r.gz
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\compressed\l1dfca01rm-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+E:\Task Manager - College\API\TaskPortal.Api\obj\Debug\net10.0\compressed\04cw6hcxv5-{0}-s4lgjzma9z-s4lgjzma9z.gz
