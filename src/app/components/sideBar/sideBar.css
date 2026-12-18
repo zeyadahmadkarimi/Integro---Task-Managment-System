@@ -11,7 +11,6 @@
   box-sizing: border-box;
   overflow: hidden;
 
-  /* Smooth opening and closing */
   transition:
     width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
     flex-basis 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -36,8 +35,6 @@
   box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
-
-  transition: transform 0.35s ease;
 }
 
 /* =========================================
@@ -67,7 +64,7 @@
   padding: 8px 12px;
 
   border: none;
-  border-radius: 3px;
+  border-radius: 5px;
 
   display: flex;
   align-items: center;
@@ -86,26 +83,62 @@
   box-sizing: border-box;
   cursor: pointer;
 
+  appearance: none;
+  -webkit-appearance: none;
+
   transition:
     background-color 0.18s ease,
     color 0.18s ease,
     transform 0.12s ease;
 }
 
+/* Remove default underline */
+
+.sidebar-link,
+.sidebar-link:hover,
+.sidebar-link:focus,
+.sidebar-link:visited {
+  text-decoration: none;
+}
+
+/* Button styling */
+
+button.sidebar-link {
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Hover */
+
 .sidebar-link:hover {
   background-color: #f1f5f9;
   color: #0f172a;
 }
+
+/* Active click */
 
 .sidebar-link:active {
   background-color: #e2e8f0;
   transform: scale(0.99);
 }
 
+/* Active route */
+
 .sidebar-link.active-link {
   background-color: #eff6ff;
   color: #1d4ed8;
   font-weight: 600;
+}
+
+/* =========================================
+   LABELS
+   ========================================= */
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
 }
 
 /* =========================================
@@ -133,6 +166,7 @@
 
 .menu-trigger {
   font-family: inherit;
+  font-size: 13.5px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -152,7 +186,7 @@
   flex-shrink: 0;
   font-size: 11px;
 
-  transition: transform 0.22s ease;
+  transition: transform 0.25s ease;
 }
 
 .menu-trigger.menu-active .menu-arrow {
@@ -160,18 +194,26 @@
 }
 
 /* =========================================
-   SUBMENU ANIMATION
+   SUBMENU ALIGNMENT & ANIMATION
    ========================================= */
 
 .sidebar-submenu {
   display: flex;
   flex-direction: column;
+
+  /* Saved preferred submenu spacing */
   gap: 3px;
 
-  margin-left: 10px;
+  /* Saved preferred right alignment */
+  margin-left: 19px;
+
+  /* Space between main menu and submenu */
+  margin-top: 0;
+
   padding-left: 12px;
 
-  border-left: 2px solid #e2e8f0;
+  /* No vertical separator line */
+  border: none;
 
   max-height: 0;
   opacity: 0;
@@ -183,12 +225,17 @@
   transition:
     max-height 0.28s ease,
     opacity 0.2s ease,
+    margin-top 0.25s ease,
     visibility 0.28s ease;
 }
+
+/* Open submenu */
 
 .sidebar-submenu.open {
   max-height: 600px;
   opacity: 1;
+
+  margin-top: 8px;
 
   visibility: visible;
   pointer-events: auto;
@@ -230,7 +277,8 @@
       flex-basis 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Sidebar closed */
+  /* Collapsed sidebar */
+
   :host-context(.portal-shell.sidebar-collapsed) {
     width: 0 !important;
     min-width: 0 !important;
@@ -238,7 +286,8 @@
     overflow: hidden !important;
   }
 
-  /* Sidebar open */
+  /* Expanded sidebar */
+
   :host-context(.portal-shell:not(.sidebar-collapsed)) {
     width: 220px;
     min-width: 0;
@@ -280,7 +329,7 @@
 }
 
 :host-context(body.dark-mode) .sidebar-submenu {
-  border-left-color: #3f3f46;
+  border: none;
 }
 
 /* =========================================
@@ -332,6 +381,7 @@
   }
 
   /* Mobile drawer open */
+
   .left-sidebar.mobile-open {
     transform: translateX(0);
     visibility: visible;

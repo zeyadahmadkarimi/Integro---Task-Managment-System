@@ -62,16 +62,12 @@ import { filter } from 'rxjs/operators';
 
   styles: [`
 
-    /* =================================
-       MAIN APPLICATION
-    ================================= */
-
+    /* Main Application */
     .portal-shell {
       box-sizing: border-box;
       min-height: 100vh;
       width: 100%;
       max-width: 100%;
-
       overflow-x: clip;
 
       display: flex;
@@ -80,8 +76,7 @@ import { filter } from 'rxjs/operators';
       background-color: #f4f6f9;
       color: #1e293b;
 
-      font-family:
-        'Segoe UI',
+      font-family: 'Segoe UI',
         -apple-system,
         BlinkMacSystemFont,
         Roboto,
@@ -89,10 +84,7 @@ import { filter } from 'rxjs/operators';
         sans-serif;
     }
 
-    /* =================================
-       PORTAL BODY
-    ================================= */
-
+    /* Portal Body */
     .portal-body {
       flex: 1;
       display: flex;
@@ -103,10 +95,7 @@ import { filter } from 'rxjs/operators';
       position: relative;
     }
 
-    /* =================================
-       MAIN CONTENT
-    ================================= */
-
+    /* Main Content */
     .main-content-area {
       flex: 1;
 
@@ -119,27 +108,18 @@ import { filter } from 'rxjs/operators';
       overflow-x: clip;
     }
 
-    /* =================================
-       MOBILE BACKDROP
-    ================================= */
-
+    /* Mobile Backdrop */
     .mobile-backdrop {
       display: none;
     }
 
-    /* =================================
-       DARK MODE
-    ================================= */
-
+    /* Dark Mode */
     :host-context(body.dark-mode) .portal-shell {
       background-color: #09090b;
       color: #f4f4f5;
     }
 
-    /* =================================
-       MOBILE RESPONSIVE
-    ================================= */
-
+    /* Mobile Responsive */
     @media (max-width: 820px) {
 
       .portal-body {
@@ -174,49 +154,65 @@ import { filter } from 'rxjs/operators';
 
 export class AppComponent implements OnInit, OnDestroy {
 
-  /* =================================
+  /* =====================================
      SIDEBAR STATES
-  ================================= */
+  ===================================== */
 
-  isSidebarCollapsed = false;
+  // Desktop: Sidebar collapsed by default
+  isSidebarCollapsed = true;
+
+  // Mobile: Drawer closed by default
   isMobileSidebarOpen = false;
 
-  /* =================================
+
+  /* =====================================
      AUTHENTICATION STATE
-  ================================= */
+  ===================================== */
 
   isAuthPage = false;
 
   private routerSub: Subscription | null = null;
 
+
+  /* =====================================
+     CONSTRUCTOR
+  ===================================== */
+
   constructor(private router: Router) {
     this.updateAuthRouteState(this.router.url);
   }
 
-  /* =================================
+
+  /* =====================================
      WINDOW RESIZE
-  ================================= */
+  ===================================== */
 
   @HostListener('window:resize')
   onResize(): void {
 
     if (window.innerWidth > 820) {
+
+      // Close mobile drawer when switching to desktop
       this.isMobileSidebarOpen = false;
+
     }
 
   }
 
-  /* =================================
+
+  /* =====================================
      COMPONENT INITIALIZATION
-  ================================= */
+  ===================================== */
 
   ngOnInit(): void {
 
+    // Restore saved theme
     document.body.classList.toggle(
       'dark-mode',
       localStorage.getItem('darkMode') === 'true'
     );
 
+    // Listen for route changes
     this.routerSub = this.router.events
       .pipe(
         filter(
@@ -226,9 +222,11 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((event) => {
 
-        this.updateAuthRouteState(event.urlAfterRedirects);
+        this.updateAuthRouteState(
+          event.urlAfterRedirects
+        );
 
-        // Close mobile drawer after navigation
+        // Close drawer after navigation on mobile
         if (window.innerWidth <= 820) {
           this.isMobileSidebarOpen = false;
         }
@@ -237,61 +235,74 @@ export class AppComponent implements OnInit, OnDestroy {
 
   }
 
-  /* =================================
+
+  /* =====================================
      COMPONENT DESTRUCTION
-  ================================= */
+  ===================================== */
 
   ngOnDestroy(): void {
+
     this.routerSub?.unsubscribe();
+
   }
 
-  /* =================================
+
+  /* =====================================
      SIDEBAR TOGGLE
-  ================================= */
+  ===================================== */
 
   toggleSidebar(): void {
 
     if (window.innerWidth <= 820) {
 
-      // Mobile: Open / Close Drawer
-      this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
+      // Mobile: Toggle drawer
+      this.isMobileSidebarOpen =
+        !this.isMobileSidebarOpen;
 
     } else {
 
-      // Desktop: Collapse / Expand Sidebar
-      this.isSidebarCollapsed = !this.isSidebarCollapsed;
+      // Desktop: Collapse / Expand sidebar
+      this.isSidebarCollapsed =
+        !this.isSidebarCollapsed;
 
     }
 
   }
 
-  /* =================================
+
+  /* =====================================
      SIDEBAR OPTION SELECTED
-  ================================= */
+  ===================================== */
 
   handleSidebarOptionSelected(): void {
 
     if (window.innerWidth <= 820) {
 
-      // Mobile: Close sidebar after selection
+      // Mobile: Close drawer after selection
       this.isMobileSidebarOpen = false;
 
     }
 
     // Desktop: Keep sidebar open
+    // No collapse action here
+
   }
 
-  /* =================================
+
+  /* =====================================
      CLOSE MOBILE SIDEBAR
-  ================================= */
+  ===================================== */
 
   closeMobileSidebar(): void {
+
     this.isMobileSidebarOpen = false;
+
   }
 
-  /* =================================
+
+  /* =====================================
      AUTHENTICATION ROUTE CHECK
-  ================================= */
+  ===================================== */
 
   private updateAuthRouteState(url: string): void {
 
