@@ -56,7 +56,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Open or close submenu on click
+  // Open or close submenu
   toggleMenu(menuName: string): void {
 
     if (this.isCollapsed && !this.isMobileOpen) {
@@ -76,8 +76,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.themeService.setLightMode();
     }
 
-    // Keep the selected parent submenu open.
-    // AppComponent closes the drawer on mobile.
     this.optionSelected.emit();
   }
 
@@ -88,18 +86,24 @@ export class SidebarComponent implements OnInit, OnDestroy {
       .split('?')[0]
       .split('#')[0];
 
+    // Task Management routes
     if (
       [
         '/tasks',
         '/pendingTasks',
-        '/completedTasks'
+        '/completedTasks',
+        '/trash'
       ].includes(currentPath)
     ) {
       this.expandedMenu = 'tasks';
     }
+
+    // Productivity routes
     else if (currentPath === '/taskReports') {
       this.expandedMenu = 'productivity';
     }
+
+    // Account and Support routes
     else if (
       [
         '/helpCenter',
@@ -108,6 +112,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     ) {
       this.expandedMenu = 'account';
     }
+
     else {
       this.expandedMenu = null;
     }

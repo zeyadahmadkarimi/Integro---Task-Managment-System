@@ -97,14 +97,17 @@
           <span class="nav-label">Favorites</span>
         </button>
 
-        <button
-          type="button"
-          class="sidebar-link placeholder-link"
+        <!-- TRASH / RECOVERY -->
+        <a
+          routerLink="/trash"
+          routerLinkActive="active-link"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="sidebar-link"
           (click)="onOptionClick()"
         >
           <i class="bi bi-trash nav-icon"></i>
           <span class="nav-label">Trash / Recovery</span>
-        </button>
+        </a>
 
       </div>
     </div>

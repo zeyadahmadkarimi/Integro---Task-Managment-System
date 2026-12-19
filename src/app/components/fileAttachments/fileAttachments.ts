@@ -1,9 +1,10 @@
+
 import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-fileAttachments',
   standalone: false,
-  styleUrl: './file-Attachments.css',
-  templateUrl: './file-Attachments.html',
+  templateUrl: './fileAttachments.html',
+  styleUrl: './fileAttachments.css',
 })
 export class FileAttachments {}

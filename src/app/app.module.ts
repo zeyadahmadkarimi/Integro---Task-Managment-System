@@ -1,7 +1,10 @@
+
 import { NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
+import { ServiceWorkerModule } from '@angular/service-worker';
 
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './components/navBar/navBar';
@@ -14,9 +17,7 @@ import { CompletedTasksComponent } from './components/completedTasks/completedTa
 import { TaskReportsComponent } from './components/taskReports/taskReports';
 import { ProfileComponent } from './components/profilePage/profilePage';
 import { HelpCenter } from './components/helpCenter/helpCenter';
-import { ServiceWorkerModule } from '@angular/service-worker';
-import { Trash } from './components/trash/trash';
-import { DeleteConfirmationModal } from './components/delete-confirmation-modal/delete-confirmation-modal';
+import { TrashComponent } from './components/trash/trash';
 import { Calendar } from './components/calendar/calendar';
 import { KanbanBoard } from './components/kanban-board/kanban-board';
 import { Favorites } from './components/favorites/favorites';
@@ -51,8 +52,7 @@ import { Settings } from './components/settings/settings';
     TaskReportsComponent,
     ProfileComponent,
     HelpCenter,
-    Trash,
-    DeleteConfirmationModal,
+    TrashComponent,
     Calendar,
     KanbanBoard,
     Favorites,
@@ -76,13 +76,12 @@ import { Settings } from './components/settings/settings';
   ],
   imports: [
     BrowserModule,
+    CommonModule,
     FormsModule,
     AppRoutingModule,
 
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
-      // Register the ServiceWorker as soon as the application is stable
-      // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000',
     }),
   ],

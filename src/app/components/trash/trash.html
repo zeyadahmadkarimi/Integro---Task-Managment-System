@@ -1,1 +1,403 @@
-<p>trash works!</p>
+<!-- BREADCRUMB -->
+<div class="breadcrumb-container" aria-label="Breadcrumb">
+  <span class="breadcrumb-item">Dashboard</span>
+  <i class="bi bi-chevron-right"></i>
+  <span class="breadcrumb-item">Task Management</span>
+  <i class="bi bi-chevron-right"></i>
+  <span class="breadcrumb-current" aria-current="page">
+    Trash
+  </span>
+</div>
+
+<div class="trash-page">
+
+  <!-- TOP ACTION -->
+  <div class="trash-actions">
+    <button
+      class="empty-trash-btn"
+      type="button"
+      (click)="openEmptyTrashModal()"
+      [disabled]="trashTasks.length === 0">
+
+      <i class="bi bi-trash3"></i>
+      Empty Trash
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="trash-alert error-alert" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- SUCCESS POPUP -->
+  <div class="trash-toast" *ngIf="successMessage">
+
+    <div class="toast-icon">
+      <i class="bi bi-check-circle"></i>
+    </div>
+
+    <div class="toast-content">
+      <strong>Success</strong>
+      <p>{{ successMessage }}</p>
+    </div>
+
+    <button
+      class="toast-close"
+      type="button"
+      (click)="closeSuccessPopup()">
+
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="trash-toolbar" *ngIf="trashTasks.length > 0">
+
+    <!-- SEARCH -->
+    <div class="trash-search">
+
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        placeholder="Search deleted tasks..."
+        [(ngModel)]="searchTerm" />
+
+      <button
+        *ngIf="searchTerm"
+        class="clear-search"
+        type="button"
+        (click)="searchTerm = ''">
+
+        <i class="bi bi-x-circle"></i>
+      </button>
+
+    </div>
+
+    <!-- RESTORE SELECTED -->
+    <button
+      class="bulk-restore-btn"
+      type="button"
+      *ngIf="selectedTaskIds.length > 0"
+      (click)="openBulkRestoreModal()"
+      [disabled]="actionLoading">
+
+      <i class="bi bi-arrow-counterclockwise"></i>
+      Restore ({{ selectedTaskIds.length }})
+
+    </button>
+
+    <!-- DELETE SELECTED -->
+    <button
+      class="bulk-delete-btn"
+      type="button"
+      *ngIf="selectedTaskIds.length > 0"
+      (click)="openBulkDeleteModal()"
+      [disabled]="actionLoading">
+
+      <i class="bi bi-trash3"></i>
+      Delete Permanently ({{ selectedTaskIds.length }})
+
+    </button>
+
+    <!-- FILTER -->
+    <div class="trash-filter">
+
+      <button
+        type="button"
+        class="filter-icon-btn"
+        [class.filter-active]="showFilterMenu"
+        (click)="showFilterMenu = !showFilterMenu"
+        title="Sort tasks">
+
+        <i class="bi bi-sliders"></i>
+      </button>
+
+      <!-- FILTER DROPDOWN -->
+      <div class="filter-dropdown" *ngIf="showFilterMenu">
+
+        <h4>Sort by</h4>
+
+        <button
+          type="button"
+          [class.selected]="sortBy === 'recent'"
+          (click)="setSort('recent')">
+
+          Recently Deleted
+
+          <i
+            class="bi bi-check2"
+            *ngIf="sortBy === 'recent'">
+          </i>
+
+        </button>
+
+        <button
+          type="button"
+          [class.selected]="sortBy === 'oldest'"
+          (click)="setSort('oldest')">
+
+          Oldest Deleted
+
+          <i
+            class="bi bi-check2"
+            *ngIf="sortBy === 'oldest'">
+          </i>
+
+        </button>
+
+        <button
+          type="button"
+          [class.selected]="sortBy === 'title'"
+          (click)="setSort('title')">
+
+          Task Title
+
+          <i
+            class="bi bi-check2"
+            *ngIf="sortBy === 'title'">
+          </i>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- LOADING -->
+  <div class="trash-loading" *ngIf="loading">
+
+    <div class="loading-spinner"></div>
+
+    <p>Loading deleted tasks...</p>
+
+  </div>
+
+  <!-- TABLE -->
+  <div
+    class="trash-table-wrapper"
+    *ngIf="!loading && trashTasks.length > 0">
+
+    <table class="trash-table">
+
+      <thead>
+        <tr>
+
+          <th class="checkbox-column">
+            <input
+              type="checkbox"
+              [checked]="isAllSelected"
+              [indeterminate]="selectedTaskIds.length > 0 && !isAllSelected"
+              [disabled]="filteredTasks.length === 0"
+              (change)="toggleSelectAll($any($event.target).checked)" />
+          </th>
+
+          <th class="number-column">#</th>
+
+          <th class="title-column">Task Title</th>
+
+          <th class="description-column">Description</th>
+
+          <th class="date-column">Deleted On</th>
+
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr
+          *ngFor="let task of filteredTasks; let i = index; trackBy: trackByTaskId">
+
+          <td class="checkbox-column">
+            <input
+              type="checkbox"
+              [checked]="isTaskSelected(task.id)"
+              (change)="toggleTaskSelection(task.id, $any($event.target).checked)" />
+          </td>
+
+          <td class="number-column">
+            {{ i + 1 }}
+          </td>
+
+          <td class="task-title">
+            {{ task.title }}
+          </td>
+
+          <td class="task-description">
+            {{ task.description || 'No description available.' }}
+          </td>
+
+          <td class="deleted-date">
+            {{ formatDeletedDate(task.deletedAt) }}
+          </td>
+
+        </tr>
+
+        <!-- NO SEARCH RESULTS -->
+        <tr *ngIf="filteredTasks.length === 0">
+
+          <td colspan="5" class="no-results-cell">
+
+            <div class="no-results-content">
+
+              <i class="bi bi-search"></i>
+
+              <h3>No matching tasks found</h3>
+
+              <p>Try searching with a different task name.</p>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- EMPTY TRASH STATE -->
+  <div
+    class="trash-empty-state"
+    *ngIf="!loading && trashTasks.length === 0">
+
+    <div class="empty-trash-illustration">
+
+      <div class="empty-trash-lid"></div>
+
+      <div class="empty-trash-bin">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="empty-trash-base"></div>
+
+    </div>
+
+    <h3>No items</h3>
+
+    <p>
+      Only items deleted from Integro show here.
+      They will be removed permanently when you empty Trash.
+    </p>
+
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div
+    class="trash-modal-backdrop"
+    *ngIf="modalType"
+    (click)="closeModal()">
+
+    <div
+      class="trash-modal"
+      (click)="$event.stopPropagation()">
+
+      <div
+        class="modal-icon"
+        [class.modal-danger]="modalType !== 'restore' && modalType !== 'bulkRestore'">
+
+        <i
+          class="bi"
+          [class.bi-arrow-counterclockwise]="modalType === 'restore' || modalType === 'bulkRestore'"
+          [class.bi-trash3]="modalType === 'delete' || modalType === 'empty' || modalType === 'bulkDelete'">
+        </i>
+
+      </div>
+
+      <h3>
+
+        <ng-container [ngSwitch]="modalType">
+
+          <span *ngSwitchCase="'restore'">
+            Restore Task?
+          </span>
+
+          <span *ngSwitchCase="'delete'">
+            Delete Task Permanently?
+          </span>
+
+          <span *ngSwitchCase="'bulkRestore'">
+            Restore Selected Tasks?
+          </span>
+
+          <span *ngSwitchCase="'bulkDelete'">
+            Delete Selected Tasks?
+          </span>
+
+          <span *ngSwitchCase="'empty'">
+            Empty Trash?
+          </span>
+
+        </ng-container>
+
+      </h3>
+
+      <p *ngIf="modalType === 'restore'">
+        Are you sure you want to restore
+        <strong>{{ selectedTask?.title }}</strong>?
+      </p>
+
+      <p *ngIf="modalType === 'delete'">
+        Are you sure you want to permanently delete
+        <strong>{{ selectedTask?.title }}</strong>?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="modalType === 'bulkRestore'">
+        Restore {{ selectedTaskIds.length }} selected task(s)?
+      </p>
+
+      <p *ngIf="modalType === 'bulkDelete'">
+        Permanently delete {{ selectedTaskIds.length }} selected task(s)?
+        This action cannot be undone.
+      </p>
+
+      <p *ngIf="modalType === 'empty'">
+        Are you sure you want to permanently delete all tasks in Trash?
+        This action cannot be undone.
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="modal-cancel-btn"
+          (click)="closeModal()"
+          [disabled]="actionLoading">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="button"
+          class="modal-confirm-btn"
+          [class.confirm-danger]="modalType !== 'restore' && modalType !== 'bulkRestore'"
+          (click)="confirmAction()"
+          [disabled]="actionLoading">
+
+          {{
+            actionLoading
+              ? 'Please wait...'
+              : (modalType === 'restore' || modalType === 'bulkRestore'
+                  ? 'Restore'
+                  : 'Delete')
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
