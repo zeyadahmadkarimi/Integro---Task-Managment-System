@@ -2,51 +2,19 @@
    INTEGRO - TRASH PAGE
 ========================================= */
 
-/* BREADCRUMB */
-
-.breadcrumb-container {
-  width: 100%;
-  min-height: 48px;
-
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 12px 28px;
-  box-sizing: border-box;
-
-  background: #ffffff;
-
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
+/* Remove the extra top gap on the Trash page only. */
+:host {
+  display: block;
+  margin-top: -18px;
 }
-
-.breadcrumb-item {
-  color: #64748b;
-  font-weight: 500;
-}
-
-.breadcrumb-container > i {
-  color: #94a3b8;
-  font-size: 11px;
-}
-
-.breadcrumb-current {
-  color: #174fbd;
-  font-weight: 600;
-}
-
-/* =========================================
-   MAIN PAGE
-========================================= */
 
 .trash-page {
   width: 100%;
-  height: 600px;
+  height: 500px;
   min-height: 0;
-  max-height: 600px;
+  max-height: 500px;
 
-  padding: 20px 28px;
+  padding: 24px 28px;
   box-sizing: border-box;
 
   display: flex;
@@ -54,26 +22,63 @@
 
   background: #ffffff;
   color: #172b4d;
-
   font-family: Arial, Helvetica, sans-serif;
 
   overflow: hidden;
 }
 
 /* =========================================
-   TOP ACTION
+   HEADER
 ========================================= */
 
-.trash-actions {
+.trash-header {
   width: 100%;
   flex: 0 0 auto;
 
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 20px;
 
-  margin-bottom: 18px;
+  margin-bottom: 30px;
 }
+
+.trash-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.trash-heading-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #174fbd;
+  font-size: 24px;
+}
+
+.trash-heading h2 {
+  margin: 0 0 5px;
+  color: #172b4d;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.trash-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* =========================================
+   EMPTY TRASH BUTTON
+========================================= */
 
 .empty-trash-btn {
   flex: 0 0 150px;
@@ -89,24 +94,22 @@
   padding: 0 14px;
   box-sizing: border-box;
 
-  border: 1px solid #dc3545;
+  border: 1px solid #174fbd;
   border-radius: 6px;
 
-  background: #ffffff;
-  color: #c62828;
+  background: #174fbd;
+  color: #ffffff;
 
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .empty-trash-btn:hover:not(:disabled) {
-  border-color: #c62828;
-  background: #fff1f1;
-  color: #b42318;
+  background: #103f9c;
 }
 
 .empty-trash-btn:disabled {
@@ -126,7 +129,7 @@
   gap: 9px;
 
   padding: 11px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 
   border-radius: 5px;
   font-size: 13px;
@@ -205,11 +208,9 @@
 .toast-close {
   align-self: flex-start;
   padding: 3px;
-
   border: none;
   background: transparent;
   color: #94a3b8;
-
   cursor: pointer;
 }
 
@@ -232,21 +233,13 @@
 .trash-toolbar {
   width: 100%;
   flex: 0 0 auto;
-  min-height: 61px;
 
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: 12px;
 
-  margin: 0 0 16px;
-  padding: 8px 10px;
-  box-sizing: border-box;
-
-  border: 1px solid #e0e7f2;
-  border-radius: 7px;
-
-  background: #f8faff;
+  margin-bottom: 22px;
 }
 
 /* =========================================
@@ -256,10 +249,11 @@
 .trash-search {
   order: 1;
 
-  flex: 0 0 395px;
-  width: 395px;
-  min-width: 395px;
-  max-width: 395px;
+  flex: 0 0 clamp(395px, 66.5vw, 1280px);
+
+  width: clamp(395px, 66.5vw, 1280px);
+  min-width: 0;
+  max-width: 1280px;
 
   height: 45px;
   min-height: 45px;
@@ -298,7 +292,6 @@
 
   background: transparent;
   color: #172b4d;
-
   font-size: 14px;
 }
 
@@ -312,7 +305,6 @@
   justify-content: center;
 
   padding: 3px;
-
   border: none;
   background: transparent;
   color: #64748b;
@@ -358,7 +350,7 @@
 }
 
 /* =========================================
-   DELETE BUTTON
+   DELETE PERMANENTLY BUTTON
 ========================================= */
 
 .bulk-delete-btn {
@@ -500,45 +492,29 @@
 }
 
 /* =========================================
-   TABLE WRAPPER
-   ONLY TABLE AREA SCROLLS
+   TABLE WRAPPER - MATCHES COMPLETED TASKS
+   Only the table area scrolls; scrollbar stays hidden.
 ========================================= */
 
 .trash-table-wrapper {
   width: 100%;
-
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
+  max-height: none;
 
-  overflow-y: auto;
-  overflow-x: auto;
+  overflow: auto;
 
-  border: 1px solid #d9e0e8;
+  border: 1px solid #e5e7eb;
   border-radius: 6px;
-
   background: #ffffff;
   box-sizing: border-box;
 
-  scrollbar-width: thin;
-  scrollbar-color: #b8c4d3 #f1f5f9;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .trash-table-wrapper::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.trash-table-wrapper::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-.trash-table-wrapper::-webkit-scrollbar-thumb {
-  background: #b8c4d3;
-  border-radius: 8px;
-}
-
-.trash-table-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  display: none !important;
 }
 
 /* =========================================
@@ -548,46 +524,51 @@
 .trash-table {
   width: 100%;
   min-width: 750px;
-
-  border-collapse: separate;
-  border-spacing: 0;
-
   table-layout: fixed;
+  border-collapse: collapse;
 }
 
-/* STICKY TABLE HEADER */
+/* STICKY HEADER */
 
 .trash-table thead th {
   position: sticky;
   top: 0;
   z-index: 5;
 
-  padding: 13px 12px;
-
-  border-bottom: 1px solid #d5dce5;
-
-  background: #edf1f6;
-  color: #172b4d;
+  padding: 8px 10px;
+  background: #f3f4f6;
+  color: #111827;
 
   font-size: 13px;
   font-weight: 700;
-
   text-align: left;
   white-space: nowrap;
+
+  border-bottom: 1px solid #cbd5e1;
+  border-right: 1px solid #e5e7eb;
 }
 
-/* TABLE BODY */
+/* BODY CELLS */
 
-.trash-table td {
-  height: 50px;
-  padding: 12px;
+.trash-table tbody td {
+  height: 35px;
+  padding: 6px 10px;
 
-  border-bottom: 1px solid #e2e7ed;
+  box-sizing: border-box;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   color: #263445;
   font-size: 13px;
 
-  vertical-align: middle;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+}
+
+.trash-table th:last-child,
+.trash-table td:last-child {
+  border-right: none;
 }
 
 .trash-table tbody tr:last-child td {
@@ -598,58 +579,78 @@
   background: #f8fafc;
 }
 
-/* TABLE COLUMNS */
+/* =========================================
+   COLUMN WIDTHS
+========================================= */
+
+/* Checkbox column */
+.trash-table th:nth-child(1),
+.trash-table td:nth-child(1) {
+  width: 38px;
+  text-align: center;
+  padding: 6px 8px;
+}
+
+/* Serial number column */
+.trash-table th:nth-child(2),
+.trash-table td:nth-child(2) {
+  width: 58px;
+  text-align: center;
+}
+
+/* Task title column */
+.trash-table th:nth-child(3),
+.trash-table td:nth-child(3) {
+  width: 30%;
+}
+
+/* Description uses the remaining available width. */
+.trash-table th:nth-child(4),
+.trash-table td:nth-child(4) {
+  width: auto;
+}
+
+/* Deleted date column */
+.trash-table th:nth-child(5),
+.trash-table td:nth-child(5) {
+  width: 130px;
+}
 
 .checkbox-column {
-  width: 48px;
   text-align: center !important;
-  padding: 10px 8px !important;
 }
 
 .checkbox-column input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   margin: 0;
-
   accent-color: #174fbd;
   cursor: pointer;
-
   vertical-align: middle;
 }
 
 .number-column {
-  width: 7%;
   text-align: center !important;
 }
 
-.title-column {
-  width: 26%;
-}
-
-.description-column {
-  width: 39%;
-}
-
-.date-column {
-  width: 28%;
-}
-
 .task-title {
-  color: #172b4d !important;
+  color: #111827 !important;
   font-weight: 600;
-}
-
-.task-description {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
 
-  color: #475569 !important;
+.task-description {
+  color: #4b5563 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .deleted-date {
-  white-space: nowrap;
   color: #475569 !important;
+  white-space: nowrap;
 }
 
 /* =========================================
@@ -695,7 +696,7 @@
 ========================================= */
 
 .trash-loading {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
 
   display: flex;
@@ -718,7 +719,6 @@
 
   border: 3px solid #dbe5f2;
   border-top-color: #174fbd;
-
   border-radius: 50%;
 
   animation: trashSpin 0.8s linear infinite;
@@ -735,7 +735,7 @@
 ========================================= */
 
 .trash-empty-state {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
 
   display: flex;
@@ -752,10 +752,8 @@
 
 .empty-trash-illustration {
   position: relative;
-
   width: 110px;
   height: 135px;
-
   margin-bottom: 22px;
 }
 
@@ -789,7 +787,6 @@
   justify-content: space-evenly;
 
   overflow: hidden;
-
   padding: 12px 8px 5px;
   box-sizing: border-box;
 
@@ -803,7 +800,6 @@
 .empty-trash-bin span {
   width: 2px;
   height: 70px;
-
   background: #94a3b8;
 }
 
@@ -849,7 +845,6 @@
   justify-content: center;
 
   padding: 20px;
-
   background: rgba(15, 23, 42, 0.48);
 }
 
@@ -863,7 +858,6 @@
   border-radius: 8px;
 
   background: #ffffff;
-
   box-shadow: 0 12px 35px rgba(15, 23, 42, 0.18);
 
   text-align: center;
@@ -880,7 +874,6 @@
   margin: 0 auto 15px;
 
   border-radius: 50%;
-
   background: #eaf2ff;
   color: #1456bd;
 
@@ -913,7 +906,6 @@
   display: flex;
   justify-content: center;
   gap: 10px;
-
   margin-top: 23px;
 }
 
@@ -954,12 +946,13 @@
 }
 
 /* =========================================
-   RESPONSIVE DESIGN
+   RESPONSIVE
 ========================================= */
 
 @media (max-width: 1100px) {
-
   .trash-page {
+    height: 600px;
+    max-height: 600px;
     padding: 20px;
   }
 
@@ -968,10 +961,9 @@
   }
 
   .trash-search {
-    flex: 0 0 395px;
-    width: 395px;
-    min-width: 395px;
-    max-width: 395px;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
   }
 
   .bulk-restore-btn,
@@ -979,11 +971,9 @@
     padding: 0 10px;
     font-size: 12px;
   }
-
 }
 
 @media (max-width: 850px) {
-
   .trash-page {
     height: 600px;
     min-height: 0;
@@ -997,45 +987,213 @@
   .trash-search {
     flex: 0 0 100%;
     width: 100%;
-    min-width: 0;
     max-width: 100%;
   }
 
   .trash-filter {
     margin-left: auto;
   }
-
 }
 
 @media (max-width: 600px) {
-
-  .breadcrumb-container {
-    gap: 7px;
-    padding: 12px 15px;
-    font-size: 12px;
-    flex-wrap: wrap;
-  }
-
   .trash-page {
     height: 600px;
     min-height: 0;
     max-height: 600px;
-
     padding: 15px;
   }
 
-  .trash-actions {
-    margin-bottom: 15px;
+  .trash-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
   }
 
-  .empty-trash-btn {
-    width: 140px;
-    flex-basis: 140px;
+  .trash-heading h2 {
+    font-size: 21px;
+  }
+
+  .trash-heading p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+
+/* =========================================
+   FINAL TRASH PAGE LAYOUT OVERRIDES
+   Keep title left and breadcrumb right.
+========================================= */
+
+.trash-page-header {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 0 28px 8px;
+  margin: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.trash-page-title {
+  margin: 0;
+  color: #475569;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.breadcrumb-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.breadcrumb-item {
+  color: #64748b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.breadcrumb-container > i {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.breadcrumb-current {
+  color: #174fbd;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Toolbar must not have an outer panel/background/border. */
+.trash-toolbar {
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  box-sizing: border-box;
+}
+
+/* Keep search box fixed on desktop. */
+.trash-search {
+  order: 1;
+  flex: 0 0 395px;
+  width: 395px;
+  min-width: 395px;
+  max-width: 395px;
+}
+
+/* Borderless Restore action: blue icon + text. */
+.trash-toolbar .bulk-restore-btn {
+  order: 2;
+  flex: 0 0 auto;
+  height: 45px;
+  min-height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 5px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #2563b5;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trash-toolbar .bulk-restore-btn:hover:not(:disabled) {
+  border: 0 !important;
+  background: #edf4ff !important;
+}
+
+/* Borderless Delete action: red icon + text. */
+.trash-toolbar .bulk-delete-btn {
+  order: 3;
+  flex: 0 0 auto;
+  height: 45px;
+  min-height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 5px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #c62828;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trash-toolbar .bulk-delete-btn:hover:not(:disabled) {
+  border: 0 !important;
+  background: #fff1f1 !important;
+}
+
+.trash-toolbar .bulk-restore-btn:disabled,
+.trash-toolbar .bulk-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trash-filter {
+  order: 4;
+  flex: 0 0 67px;
+  width: 67px;
+  margin-left: auto;
+}
+
+/* Keep the same horizontal heading layout on desktop and tablet. */
+@media (max-width: 850px) {
+  .trash-page-header {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 20px 8px;
+  }
+
+  .breadcrumb-container {
+    justify-content: flex-end;
+    margin-left: auto;
   }
 
   .trash-toolbar {
     flex-wrap: wrap;
-    gap: 8px;
   }
 
   .trash-search {
@@ -1044,31 +1202,131 @@
     min-width: 0;
     max-width: 100%;
   }
+}
 
-  .bulk-restore-btn,
-  .bulk-delete-btn {
-    flex: 1 1 auto;
-    padding: 0 9px;
+@media (max-width: 600px) {
+  .trash-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 15px 8px;
+    gap: 8px;
+  }
+
+  .breadcrumb-container {
+    justify-content: flex-start;
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .trash-toolbar .bulk-restore-btn,
+  .trash-toolbar .bulk-delete-btn {
+    flex: 0 0 auto;
+    padding: 0 6px;
     font-size: 11px;
   }
+}
 
-  .trash-filter {
+/* =========================================
+   FINAL TOOLBAR ALIGNMENT
+   Keep Restore and Delete beside Filter
+========================================= */
+
+@media (min-width: 851px) {
+  .trash-toolbar .trash-search {
+    margin-right: auto;
+  }
+
+  .trash-toolbar .bulk-restore-btn {
+    order: 2;
+  }
+
+  .trash-toolbar .bulk-delete-btn {
+    order: 3;
+  }
+
+  .trash-toolbar .trash-filter {
+    order: 4;
+    margin-left: 0;
+  }
+}
+
+/* Desktop only: set the main Trash panel height to 571px. */
+@media (min-width: 851px) {
+  .trash-page {
+    height: 571px;
+    max-height: 571px;
+  }
+}
+
+/* On smaller screens, keep the action group together on the right. */
+@media (max-width: 850px) {
+  .trash-toolbar .trash-search {
+    order: 1;
+    margin-right: 0;
+  }
+
+  .trash-toolbar .bulk-restore-btn {
+    order: 2;
+  }
+
+  .trash-toolbar .bulk-delete-btn {
+    order: 3;
+  }
+
+  .trash-toolbar .trash-filter {
+    order: 4;
     margin-left: auto;
   }
+}
 
-  .trash-table {
-    min-width: 750px;
-  }
+/* =========================================
+   DESCRIPTION COLUMN - WRAPPING FIX
+========================================= */
 
-  .trash-modal {
-    padding: 22px 18px;
-  }
+/* Keep the table wide enough for a real 54ch description column. */
+.trash-table {
+  width: max-content !important;
+  min-width: 100% !important;
+  table-layout: auto !important;
+}
 
-  .trash-toast {
-    top: 15px;
-    right: 12px;
-    left: 12px;
-    width: auto;
-  }
+/* Give the description column a controlled width. */
+.trash-table thead th:nth-child(4),
+.trash-table tbody td:nth-child(4) {
+  width: 54ch !important;
+  min-width: 54ch !important;
+  max-width: 54ch !important;
+  white-space: normal !important;
+}
 
+/* Show the complete description over as many lines as needed. */
+.trash-table tbody td.task-description {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 35px;
+  padding: 8px 10px;
+
+  color: #4b5563 !important;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: justify;
+  text-align-last: left;
+  vertical-align: middle;
+
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  text-overflow: clip !important;
+}
+
+/* Let rows expand naturally for multiline descriptions. */
+.trash-table tbody tr {
+  height: auto !important;
+}
+
+.trash-table tbody td:not(.task-description) {
+  vertical-align: middle;
 }

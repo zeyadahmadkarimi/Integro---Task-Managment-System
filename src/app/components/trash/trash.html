@@ -1,34 +1,27 @@
-<!-- BREADCRUMB -->
-<div class="breadcrumb-container" aria-label="Breadcrumb">
-  <span class="breadcrumb-item">Dashboard</span>
-  <i class="bi bi-chevron-right"></i>
-  <span class="breadcrumb-item">Task Management</span>
-  <i class="bi bi-chevron-right"></i>
-  <span class="breadcrumb-current" aria-current="page">
-    Trash
-  </span>
+
+<div class="trash-page-header">
+
+  <h2 class="trash-page-title">Trash</h2>
+
+  <div class="breadcrumb-container">
+    <span class="breadcrumb-item">Dashboard</span>
+    <i class="bi bi-chevron-right"></i>
+    <span class="breadcrumb-item">Task Management</span>
+    <i class="bi bi-chevron-right"></i>
+    <span class="breadcrumb-current">Trash</span>
+  </div>
+
 </div>
+
 
 <div class="trash-page">
 
-  <!-- TOP ACTION -->
-  <div class="trash-actions">
-    <button
-      class="empty-trash-btn"
-      type="button"
-      (click)="openEmptyTrashModal()"
-      [disabled]="trashTasks.length === 0">
-
-      <i class="bi bi-trash3"></i>
-      Empty Trash
-    </button>
-  </div>
-
-  <!-- ERROR -->
+  <!-- ERROR MESSAGE -->
   <div class="trash-alert error-alert" *ngIf="errorMessage">
     <i class="bi bi-exclamation-circle"></i>
     {{ errorMessage }}
   </div>
+
 
   <!-- SUCCESS POPUP -->
   <div class="trash-toast" *ngIf="successMessage">
@@ -46,11 +39,11 @@
       class="toast-close"
       type="button"
       (click)="closeSuccessPopup()">
-
       <i class="bi bi-x-lg"></i>
     </button>
 
   </div>
+
 
   <!-- TOOLBAR -->
   <div class="trash-toolbar" *ngIf="trashTasks.length > 0">
@@ -70,13 +63,13 @@
         class="clear-search"
         type="button"
         (click)="searchTerm = ''">
-
         <i class="bi bi-x-circle"></i>
       </button>
 
     </div>
 
-    <!-- RESTORE SELECTED -->
+
+    <!-- BULK RESTORE -->
     <button
       class="bulk-restore-btn"
       type="button"
@@ -89,7 +82,8 @@
 
     </button>
 
-    <!-- DELETE SELECTED -->
+
+    <!-- BULK DELETE -->
     <button
       class="bulk-delete-btn"
       type="button"
@@ -102,6 +96,7 @@
 
     </button>
 
+
     <!-- FILTER -->
     <div class="trash-filter">
 
@@ -113,7 +108,9 @@
         title="Sort tasks">
 
         <i class="bi bi-sliders"></i>
+
       </button>
+
 
       <!-- FILTER DROPDOWN -->
       <div class="filter-dropdown" *ngIf="showFilterMenu">
@@ -127,10 +124,7 @@
 
           Recently Deleted
 
-          <i
-            class="bi bi-check2"
-            *ngIf="sortBy === 'recent'">
-          </i>
+          <i class="bi bi-check2" *ngIf="sortBy === 'recent'"></i>
 
         </button>
 
@@ -141,10 +135,7 @@
 
           Oldest Deleted
 
-          <i
-            class="bi bi-check2"
-            *ngIf="sortBy === 'oldest'">
-          </i>
+          <i class="bi bi-check2" *ngIf="sortBy === 'oldest'"></i>
 
         </button>
 
@@ -155,10 +146,7 @@
 
           Task Title
 
-          <i
-            class="bi bi-check2"
-            *ngIf="sortBy === 'title'">
-          </i>
+          <i class="bi bi-check2" *ngIf="sortBy === 'title'"></i>
 
         </button>
 
@@ -168,6 +156,7 @@
 
   </div>
 
+
   <!-- LOADING -->
   <div class="trash-loading" *ngIf="loading">
 
@@ -176,6 +165,7 @@
     <p>Loading deleted tasks...</p>
 
   </div>
+
 
   <!-- TABLE -->
   <div
@@ -188,12 +178,14 @@
         <tr>
 
           <th class="checkbox-column">
+
+            <!-- UPDATED HEADER CHECKBOX: NO INDETERMINATE -->
             <input
               type="checkbox"
               [checked]="isAllSelected"
-              [indeterminate]="selectedTaskIds.length > 0 && !isAllSelected"
               [disabled]="filteredTasks.length === 0"
               (change)="toggleSelectAll($any($event.target).checked)" />
+
           </th>
 
           <th class="number-column">#</th>
@@ -207,16 +199,19 @@
         </tr>
       </thead>
 
+
       <tbody>
 
         <tr
           *ngFor="let task of filteredTasks; let i = index; trackBy: trackByTaskId">
 
           <td class="checkbox-column">
+
             <input
               type="checkbox"
               [checked]="isTaskSelected(task.id)"
               (change)="toggleTaskSelection(task.id, $any($event.target).checked)" />
+
           </td>
 
           <td class="number-column">
@@ -236,6 +231,7 @@
           </td>
 
         </tr>
+
 
         <!-- NO SEARCH RESULTS -->
         <tr *ngIf="filteredTasks.length === 0">
@@ -262,7 +258,8 @@
 
   </div>
 
-  <!-- EMPTY TRASH STATE -->
+
+  <!-- EMPTY STATE -->
   <div
     class="trash-empty-state"
     *ngIf="!loading && trashTasks.length === 0">
@@ -290,6 +287,7 @@
 
   </div>
 
+
   <!-- CONFIRMATION MODAL -->
   <div
     class="trash-modal-backdrop"
@@ -300,6 +298,8 @@
       class="trash-modal"
       (click)="$event.stopPropagation()">
 
+
+      <!-- MODAL ICON -->
       <div
         class="modal-icon"
         [class.modal-danger]="modalType !== 'restore' && modalType !== 'bulkRestore'">
@@ -312,13 +312,13 @@
 
       </div>
 
+
+      <!-- MODAL TITLE -->
       <h3>
 
         <ng-container [ngSwitch]="modalType">
 
-          <span *ngSwitchCase="'restore'">
-            Restore Task?
-          </span>
+          <span *ngSwitchCase="'restore'">Restore Task?</span>
 
           <span *ngSwitchCase="'delete'">
             Delete Task Permanently?
@@ -332,39 +332,49 @@
             Delete Selected Tasks?
           </span>
 
-          <span *ngSwitchCase="'empty'">
-            Empty Trash?
-          </span>
+          <span *ngSwitchCase="'empty'">Empty Trash?</span>
 
         </ng-container>
 
       </h3>
 
+
+      <!-- RESTORE MESSAGE -->
       <p *ngIf="modalType === 'restore'">
         Are you sure you want to restore
         <strong>{{ selectedTask?.title }}</strong>?
       </p>
 
+
+      <!-- DELETE MESSAGE -->
       <p *ngIf="modalType === 'delete'">
         Are you sure you want to permanently delete
         <strong>{{ selectedTask?.title }}</strong>?
         This action cannot be undone.
       </p>
 
+
+      <!-- BULK RESTORE MESSAGE -->
       <p *ngIf="modalType === 'bulkRestore'">
         Restore {{ selectedTaskIds.length }} selected task(s)?
       </p>
 
+
+      <!-- BULK DELETE MESSAGE -->
       <p *ngIf="modalType === 'bulkDelete'">
         Permanently delete {{ selectedTaskIds.length }} selected task(s)?
         This action cannot be undone.
       </p>
 
+
+      <!-- EMPTY MESSAGE -->
       <p *ngIf="modalType === 'empty'">
         Are you sure you want to permanently delete all tasks in Trash?
         This action cannot be undone.
       </p>
 
+
+      <!-- MODAL ACTIONS -->
       <div class="modal-actions">
 
         <button

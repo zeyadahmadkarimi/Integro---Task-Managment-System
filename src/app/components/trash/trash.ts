@@ -26,6 +26,10 @@ interface TrashTask {
 })
 export class TrashComponent implements OnInit, OnDestroy {
 
+  // SAME CHARACTER LIMIT AS COMPLETED TASKS
+  readonly maxTitleChars = 55;
+  readonly maxDescriptionChars = 90;
+
   trashTasks: TrashTask[] = [];
 
   loading = false;
@@ -63,8 +67,8 @@ export class TrashComponent implements OnInit, OnDestroy {
     this.trashTasks = [
       {
         id: 101,
-        title: 'Prepare Project Report',
-        description: 'Complete the final year project report (70 pages).',
+        title: 'Prepare Project Report SADFDSADFGBFDFS DASFGF SAHASC SCJHA DSCJSAC JSDV ',
+        description: 'Complete the final year project report MNBVBNKL;KB JHGFMNMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN JN HHHHHHHHHHHHHHHHHHHHHH  BHHHHHHHHHHHHHHHH HJHHHHHHHHHHHHHH HGVYC TDT RTD  RD UGHJKL HJGFHJKMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNMMMMMMMMMMMHGFDSDFGHIOIUYMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMJB HGVUYTCTXERTCYVUI YTXERT678G9IO CRXTCYVUBIONP(70 pages).BDCS SJJA SBHJEFW FJVJB DSJVD JAZDJKDS DSJDSJV FDVFD E DF TGRS RSTHFDBS WRBFD BGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGD DVBDJBDV MJDASVBAJ SVDKJVDS JKDSVJWVV  DSJKSD KJDSNB VCHJKHGFDG HJKHGF ',
         deletedAt: 1797322800
       },
       {
@@ -114,6 +118,18 @@ export class TrashComponent implements OnInit, OnDestroy {
         title: 'Update User Profile',
         description: 'Add profile information and update user details.',
         deletedAt: 1796990100
+      },
+      {
+        id: 110,
+        title: 'Update User Profile',
+        description: 'Add profile information and update user details.',
+        deletedAt: 1796990100
+      },
+      {
+        id: 111,
+        title: 'Update User Profile',
+        description: 'Add profile information and update user details.',
+        deletedAt: 1796990100
       }
     ];
 
@@ -121,14 +137,31 @@ export class TrashComponent implements OnInit, OnDestroy {
     this.loading = false;
   }
 
+  // LIMIT CHARACTERS (SAME AS COMPLETED TASKS)
+  private limitCharsWithSpace(text: string, maxChars: number): string {
+    return (text || '').slice(0, maxChars).trimEnd();
+  }
+
   // FILTERED AND SORTED TASKS
   get filteredTasks(): TrashTask[] {
     const term = this.searchTerm.trim().toLowerCase();
 
-    let tasks = this.trashTasks.filter(task =>
-      task.title.toLowerCase().includes(term) ||
-      task.description.toLowerCase().includes(term)
-    );
+    let tasks = this.trashTasks
+      .map(task => ({
+        ...task,
+        title: this.limitCharsWithSpace(
+          task.title,
+          this.maxTitleChars
+        ),
+        description: this.limitCharsWithSpace(
+          task.description,
+          this.maxDescriptionChars
+        )
+      }))
+      .filter(task =>
+        task.title.toLowerCase().includes(term) ||
+        task.description.toLowerCase().includes(term)
+      );
 
     tasks = [...tasks];
 
